@@ -1,5 +1,10 @@
 import tailwindcss from '@tailwindcss/vite'
 
+// Endereço do Supabase do ambiente (produção ou homologação), lido no build para a CSP.
+const ambiente = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
+const supabaseUrl = ambiente.NUXT_PUBLIC_SUPABASE_URL ?? ''
+const supabaseOrigens = supabaseUrl ? [supabaseUrl, supabaseUrl.replace(/^https:/, 'wss:')] : []
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
@@ -8,6 +13,14 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@nuxt/content', '@nuxt/icon', 'nuxt-security'],
 
   css: ['~/assets/css/main.css'],
+
+  // Só valores públicos por natureza (ADR 0003). Preenchidos por NUXT_PUBLIC_SUPABASE_URL/KEY.
+  runtimeConfig: {
+    public: {
+      supabaseUrl: '',
+      supabaseKey: '',
+    },
+  },
 
   // O Node 26 traz SQLite embutido (node:sqlite): sem módulo nativo para compilar.
   content: {
@@ -38,7 +51,13 @@ export default defineNuxtConfig({
     fallbackToApi: false,
     serverBundle: 'local',
     // Ícones com nome dinâmico não são achados pela varredura; ficam listados aqui.
-    clientBundle: { scan: true, includeCustomCollections: true, icons: ['ion:menu-outline', 'ion:close-outline'] },
+    clientBundle: { scan: true, includeCustomCollections: true, icons: [
+      'ion:menu-outline', 'ion:close-outline',
+      // Menu do painel
+      'ion:grid-outline', 'ion:file-tray-stacked-outline', 'ion:newspaper-outline', 'ion:git-branch-outline',
+      'ion:sparkles-outline', 'ion:list-outline', 'ion:pricetags-outline', 'ion:people-outline', 'ion:settings-outline',
+      'ion:shield-checkmark-outline', 'ion:log-out-outline',
+    ] },
   },
 
   routeRules: {
@@ -66,10 +85,10 @@ export default defineNuxtConfig({
         'default-src': ["'self'"],
         'base-uri': ["'none'"],
         'font-src': ["'self'"],
-        'img-src': ["'self'", 'data:'],
+        'img-src': ["'self'", 'data:', 'blob:', ...supabaseOrigens.slice(0, 1)],
         'style-src': ["'self'", "'unsafe-inline'"],
         'script-src': ["'self'", "'strict-dynamic'", "'nonce-{{nonce}}'", "'wasm-unsafe-eval'"],
-        'connect-src': ["'self'"],
+        'connect-src': ["'self'", ...supabaseOrigens],
         'form-action': ["'self'"],
         'frame-ancestors': ["'none'"],
         'object-src': ["'none'"],

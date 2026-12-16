@@ -10,7 +10,7 @@ const STUB_SUPABASE = `
   create role authenticated nologin;
   create role service_role nologin bypassrls;
   create schema auth;
-  create table auth.users (id uuid primary key);
+  create table auth.users (id uuid primary key, email text);
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $$;
@@ -31,6 +31,7 @@ export const USUARIOS = {
   editora2: '00000000-0000-4000-8000-0000000000e2',
   revisor: '00000000-0000-4000-8000-00000000000f',
   revisor2: '00000000-0000-4000-8000-0000000000f2',
+  ia: '00000000-0000-4000-8000-0000000000a1',
 } as const
 
 export type Usuario = keyof typeof USUARIOS
@@ -47,6 +48,7 @@ export async function criarBanco() {
     ['editora2', 'Editora Fictícia', 'editor'],
     ['revisor', 'Revisora Externa Fictícia', 'revisor_externo'],
     ['revisor2', 'Revisor Não Atribuído', 'revisor_externo'],
+    ['ia', 'Grok (assistente)', 'assistente_ia'],
   ]
   for (const [chave, nome, papel] of perfis) {
     await db.query('insert into auth.users (id) values ($1)', [USUARIOS[chave]])

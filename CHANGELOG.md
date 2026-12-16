@@ -8,6 +8,14 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+### Adicionado
+
+- **M2 — Painel da redação** (`/admin`): login por link mágico, painel com estoque, cadência e diversidade, banco de pautas, ficha de pauta com fontes e arquivamento triplo (captura com SHA-256 em bucket privado, backup e Wayback), editor de matéria com os cinco movimentos e versões, controle editorial com as quatro verificações, matriz de risco, revisor externo e aprovação, fluxo dos 8 passos, log editorial com verificação da cadeia de hash e exportação CSV, usuários e convites, taxonomias e configurações.
+- Acesso por convite sem `service_role`: o perfil nasce do convite no primeiro login; conta sem convite não acessa nada (ADR 0005).
+- Passo 8: `avaliar_materia` registra a avaliação depois da publicação.
+- Papel `assistente_ia` e fila de **sugestões da IA** para o Grok: lê o que está em produção, grava só sugestões; a redação aceita ou recusa, com log (ADR 0005).
+- Testes de banco para convites, papéis, configuração, painel e sugestões (79 testes no total).
+
 ## [0.1.0] — 2026-12-16 · M0 Fundação + M1 Dados
 
 Primeira versão em produção. Junta o M0 (PR #1) e o M1 (PRs #2 e #4).
