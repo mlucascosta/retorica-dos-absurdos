@@ -137,6 +137,11 @@ const NOMES_CORRECAO: Record<string, string> = { fato_de_origem: 'Fato de origem
         </ul>
       </section>
 
+      <aside v-if="data?.dispensa" class="rounded-box bg-base-200 p-5 flex flex-col gap-1 text-sm" aria-label="Revisão externa">
+        <span class="font-mono text-xs uppercase tracking-wider text-base-content/70">Revisão externa dispensada pela direção · {{ dataPublicacao(data.dispensa.em) }}</span>
+        <p class="m-0 text-base-content/85">{{ data.dispensa.justificativa }}</p>
+      </aside>
+
       <aside class="rounded-box border border-base-300 p-5 flex flex-col gap-2" aria-label="Aviso de sátira">
         <SeloSatira class="self-start" />
         <p class="text-sm text-base-content/80 m-0">{{ avisoEditorialPadrao }}</p>
