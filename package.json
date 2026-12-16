@@ -1,6 +1,6 @@
 {
   "name": "retorica-dos-absurdos",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -25,7 +25,15 @@
     "@nuxt/icon": "^2.6.2",
     "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.4",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extension-youtube": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@tiptap/vue-3": "^3.35.2",
     "daisyui": "^5.7.50",
+    "marked": "^18.4.2",
     "nuxt": "^4.6.4",
     "nuxt-security": "^2.7.0",
     "sanitize-html": "^2.19.0",
@@ -41,6 +49,7 @@
     "@types/sanitize-html": "^2.16.2",
     "audit-ci": "^7.1.0",
     "eslint": "^10.14.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0",
     "vue-tsc": "^3.3.14"

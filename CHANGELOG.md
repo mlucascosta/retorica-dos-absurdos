@@ -8,6 +8,15 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.6.0] — 2026-12-16 · Editor de matérias
+
+### Adicionado
+
+- **Editor de verdade no painel** (Tiptap 3, licença MIT): abas Visual, HTML e Prévia. Títulos, negrito, itálico, citação, listas, links, imagem com legenda e crédito, vídeo do YouTube, tabela e separador. Importa `.md` e `.html` e aceita Markdown colado.
+- O modo visual preserva estilos inline e blocos (`section`, `aside`, `figure`, legendas). Se algum HTML não sobreviver à ida e volta, o modo visual fica bloqueado e o painel manda editar pela aba HTML, sem gravar uma versão achatada.
+- A Prévia usa o mesmo filtro do site (`POST /api/previa`): o que aparece ali é o que vai ao ar.
+- O texto corrido usado na revisão e na contagem de palavras é gerado a partir do editor.
+
 ## [0.5.0] — 2026-12-16 · Imagens nas matérias
 
 ### Adicionado
