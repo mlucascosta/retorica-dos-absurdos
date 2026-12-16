@@ -130,11 +130,44 @@ export type Database = {
           },
         ]
       }
+      bot_credenciais: {
+        Row: {
+          criado_em: string
+          id: boolean
+          responsavel: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: boolean
+          responsavel: string
+          token_hash: string
+        }
+        Update: {
+          criado_em?: string
+          id?: boolean
+          responsavel?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_credenciais_responsavel_fkey"
+            columns: ["responsavel"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracao: {
         Row: {
           advogado_consultor: string | null
           atualizado_em: string
           atualizado_por: string | null
+          bot_assinatura: string
+          bot_limite_diario: number
+          bot_publica: boolean
           id: boolean
           intervalo_publicacao_horas: number
           janela_fim: number
@@ -147,6 +180,9 @@ export type Database = {
           advogado_consultor?: string | null
           atualizado_em?: string
           atualizado_por?: string | null
+          bot_assinatura?: string
+          bot_limite_diario?: number
+          bot_publica?: boolean
           id?: boolean
           intervalo_publicacao_horas?: number
           janela_fim?: number
@@ -158,6 +194,9 @@ export type Database = {
           advogado_consultor?: string | null
           atualizado_em?: string
           atualizado_por?: string | null
+          bot_assinatura?: string
+          bot_limite_diario?: number
+          bot_publica?: boolean
           id?: boolean
           intervalo_publicacao_horas?: number
           janela_fim?: number
@@ -513,6 +552,7 @@ export type Database = {
           alvo_descricao: string | null
           alvo_identificavel: boolean
           anuncios_ativos: boolean
+          assinatura: string | null
           atualizado_em: string
           autor_id: string
           categoria: Database["public"]["Enums"]["categoria"]
@@ -533,6 +573,7 @@ export type Database = {
           pauta_id: number | null
           pessoa_identificavel: boolean
           ponto_de_partida: string | null
+          por_ia: boolean
           publicada_em: string | null
           slug: string
           status: Database["public"]["Enums"]["status_materia"]
@@ -548,6 +589,7 @@ export type Database = {
           alvo_descricao?: string | null
           alvo_identificavel?: boolean
           anuncios_ativos?: boolean
+          assinatura?: string | null
           atualizado_em?: string
           autor_id: string
           categoria: Database["public"]["Enums"]["categoria"]
@@ -568,6 +610,7 @@ export type Database = {
           pauta_id?: number | null
           pessoa_identificavel?: boolean
           ponto_de_partida?: string | null
+          por_ia?: boolean
           publicada_em?: string | null
           slug: string
           status?: Database["public"]["Enums"]["status_materia"]
@@ -582,6 +625,7 @@ export type Database = {
           alvo_descricao?: string | null
           alvo_identificavel?: boolean
           anuncios_ativos?: boolean
+          assinatura?: string | null
           atualizado_em?: string
           autor_id?: string
           categoria?: Database["public"]["Enums"]["categoria"]
@@ -602,6 +646,7 @@ export type Database = {
           pauta_id?: number | null
           pessoa_identificavel?: boolean
           ponto_de_partida?: string | null
+          por_ia?: boolean
           publicada_em?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["status_materia"]
@@ -1187,6 +1232,8 @@ export type Database = {
         Args: { p_materia_id: number; p_nota: string }
         Returns: undefined
       }
+      bot_publicar: { Args: { p_dados: Json; p_token: string }; Returns: Json }
+      bot_token_ativo: { Args: Record<PropertyKey, never>; Returns: Json }
       cancelar_convite: { Args: { p_email: string }; Returns: undefined }
       colocar_na_fila: { Args: { p_materia_id: number }; Returns: string }
       convidar: {
@@ -1264,6 +1311,7 @@ export type Database = {
           wayback_url: string
         }[]
       }
+      gerar_token_bot: { Args: Record<PropertyKey, never>; Returns: string }
       hash_log: {
         Args: {
           p_acao: string
@@ -1320,6 +1368,10 @@ export type Database = {
       retirada_publica: { Args: { p_slug: string }; Returns: string }
       retirar_materia: {
         Args: { p_materia_id: number; p_motivo: string }
+        Returns: undefined
+      }
+      revogar_token_bot: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       somar_dias_uteis: {

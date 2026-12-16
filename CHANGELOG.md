@@ -8,6 +8,14 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.7.0] — 2026-12-16 · Bot publicador (Benjamin A. Rolla)
+
+### Adicionado
+
+- **Publicação automática pela IA**, por decisão da direção (muda a Regra 8 para o bot): `POST /api/bot/publicar` com `Authorization: Bearer <token>`. O token é gerado e revogado em `/admin/config`, aparece uma vez e é guardado só como hash.
+- Travas no banco (`bot_publicar`): liga/desliga (começa desligado), limite diário (5, até 10), recusa pessoa privada, vítimas, menores e piada com aparência, exige 2+ fontes https e não aceita rede social como única prova. O HTML é conferido contra o filtro do site antes de ir ao ar.
+- A matéria sai com a assinatura configurada e um aviso ao leitor: escrita e publicada pela IA, sem revisão humana prévia. O log registra `publicada_pelo_bot`; o admin que gerou o token fica como responsável.
+
 ## [0.6.1] — 2026-12-16 · Largura das imagens
 
 ### Corrigido
