@@ -27,6 +27,7 @@ const ano = 2026
         <NuxtLink to="/sobre" class="text-base-content no-underline hover:underline">Sobre e manifesto</NuxtLink>
         <NuxtLink to="/politica-editorial" class="text-base-content no-underline hover:underline">Política editorial</NuxtLink>
         <NuxtLink to="/correcoes" class="text-base-content no-underline hover:underline">Política de correções</NuxtLink>
+        <NuxtLink to="/linha-do-tempo" class="text-base-content no-underline hover:underline">Linha do tempo</NuxtLink>
         <NuxtLink to="/aviso-de-satira" class="text-base-content no-underline hover:underline">Identificação de sátira</NuxtLink>
         <NuxtLink to="/diario" class="text-base-content no-underline hover:underline">Diário de construção</NuxtLink>
         <NuxtLink v-if="recursos.contato" to="/contato" class="text-base-content no-underline hover:underline">Contato</NuxtLink>

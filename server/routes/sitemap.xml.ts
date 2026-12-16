@@ -1,4 +1,4 @@
-const PAGINAS_FIXAS = ['/', '/sobre', '/politica-editorial', '/correcoes', '/aviso-de-satira', '/privacidade', '/diario', '/f']
+const PAGINAS_FIXAS = ['/', '/sobre', '/politica-editorial', '/correcoes', '/aviso-de-satira', '/privacidade', '/diario', '/linha-do-tempo', '/f']
 
 function esc(s: string) {
   return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')

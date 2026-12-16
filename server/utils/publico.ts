@@ -26,6 +26,8 @@ export interface MateriaCompleta extends MateriaResumo {
 }
 
 export interface FontePublica { nome: string, url: string, coletado_em: string, wayback_url: string | null }
+export interface MarcoPublico { id: number, materia_id: number, data: string, precisao: 'dia' | 'mes' | 'ano', fato: string, fonte_nome: string | null, fonte_url: string | null }
+const COLUNAS_MARCO = 'id,materia_id,data,precisao,fato,fonte_nome,fonte_url'
 export interface CorrecaoPublica { id: number, materia_id: number, tipo: string, antes: string, depois: string, nota_publica: string | null, publicada_em: string }
 
 export const COLUNAS_RESUMO = 'id,slug,manchete,subtitulo,formato,territorio,categoria,imagem_ia,publicada_em'
@@ -69,6 +71,7 @@ export interface MateriaPublica {
   materia: MateriaCompleta | null
   fontes: FontePublica[]
   correcoes: CorrecaoPublica[]
+  linhaDoTempo: MarcoPublico[]
   retiradaEm: string | null
 }
 
@@ -78,15 +81,16 @@ export async function buscarMateria(event: H3Event | undefined, slug: string): P
   const materia = r?.[0]
   if (!materia) {
     const retiradaEm = await rest<string | null>(event, 'rpc/retirada_publica', {}, { method: 'POST', body: { p_slug: slug } })
-    return retiradaEm ? { materia: null, fontes: [], correcoes: [], retiradaEm } : null
+    return retiradaEm ? { materia: null, fontes: [], correcoes: [], linhaDoTempo: [], retiradaEm } : null
   }
-  const [fontes, correcoes] = await Promise.all([
+  const [fontes, correcoes, linhaDoTempo] = await Promise.all([
     materia.categoria === 'A'
       ? rest<FontePublica[]>(event, 'rpc/fontes_publicas', {}, { method: 'POST', body: { p_materia_id: materia.id } })
       : Promise.resolve([] as FontePublica[]),
     rest<CorrecaoPublica[]>(event, 'correcoes', { select: 'id,materia_id,tipo,antes,depois,nota_publica,publicada_em', materia_id: `eq.${materia.id}`, publica: 'eq.true', order: 'publicada_em.desc' }),
+    rest<MarcoPublico[]>(event, 'linha_do_tempo', { select: COLUNAS_MARCO, materia_id: `eq.${materia.id}`, order: 'data.asc,id.asc' }),
   ])
-  return { materia, fontes: fontes ?? [], correcoes: correcoes ?? [], retiradaEm: null }
+  return { materia, fontes: fontes ?? [], correcoes: correcoes ?? [], linhaDoTempo: linhaDoTempo ?? [], retiradaEm: null }
 }
 
 export async function listarCorrecoes(event: H3Event | undefined) {
@@ -96,4 +100,15 @@ export async function listarCorrecoes(event: H3Event | undefined) {
   // Correção de matéria retirada continua listada; o link só aparece se a matéria estiver no ar.
   const materias = (await rest<{ id: number, slug: string, manchete: string }[]>(event, 'materias', { select: 'id,slug,manchete', status: NO_AR, id: `in.(${ids.join(',')})` })) ?? []
   return correcoes.map(c => ({ ...c, materia: materias.find(m => m.id === c.materia_id) ?? null }))
+}
+
+/** Todos os marcos de matérias no ar, mais recentes primeiro, com a matéria de cada um (o RLS já filtra). */
+export async function listarLinhaDoTempo(event: H3Event | undefined, limite = 300) {
+  const marcos = (await rest<MarcoPublico[]>(event, 'linha_do_tempo', { select: COLUNAS_MARCO, order: 'data.desc,id.desc', limit: Math.min(Math.max(limite, 1), 500) })) ?? []
+  if (!marcos.length) return []
+  const ids = [...new Set(marcos.map(m => m.materia_id))]
+  const materias = (await rest<{ id: number, slug: string, manchete: string }[]>(event, 'materias', { select: 'id,slug,manchete', status: NO_AR, id: `in.(${ids.join(',')})` })) ?? []
+  return marcos
+    .map(m => ({ ...m, materia: materias.find(x => x.id === m.materia_id) ?? null }))
+    .filter(m => m.materia)
 }

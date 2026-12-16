@@ -10,6 +10,19 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ### Adicionado
 
+- **Linha do tempo das matérias:** marcos datados (dia, mês ou ano) com fonte, editados no painel (um a um ou colando vários). Aparecem na matéria e em `/linha-do-tempo` só quando a matéria vai ao ar, e congelam depois da publicação. Regras no banco (gatilho + RLS) e 12 testes novos.
+- Três posts no diário de construção: M1, M2 + M3 e linha do tempo.
+- Espaço `canais.email` na configuração para o e-mail da redação (correções e LGPD).
+
+### Alterado
+
+- `/privacidade` reescrita (versão 1.0): o que se trata de leitores e da redação, bases legais, onde os dados ficam (São Paulo), IA, retenção e direitos.
+- `/correcoes`: o que conta como erro numa publicação de sátira, como pedir correção e o que muda na matéria.
+
+## [0.2.0] — 2026-12-16 · M2 Painel + M3 Matérias no site
+
+### Adicionado
+
 - **M2 — Painel da redação** (`/admin`): login por link mágico, painel com estoque, cadência e diversidade, banco de pautas, ficha de pauta com fontes e arquivamento triplo (captura com SHA-256 em bucket privado, backup e Wayback), editor de matéria com os cinco movimentos e versões, controle editorial com as quatro verificações, matriz de risco, revisor externo e aprovação, fluxo dos 8 passos, log editorial com verificação da cadeia de hash e exportação CSV, usuários e convites, taxonomias e configurações.
 - Acesso por convite sem `service_role`: o perfil nasce do convite no primeiro login; conta sem convite não acessa nada (ADR 0005).
 - Passo 8: `avaliar_materia` registra a avaliação depois da publicação.
@@ -17,6 +30,7 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 - **M3 — Site público com as matérias:** página da matéria (`/m/[slug]`) com selo, tarja do formato, categoria, ponto de partida real e fontes confirmadas (Categoria A), aviso de sátira e correções; destaque e mais recentes na home; listagens por território e formato; registro público de correções; `sitemap.xml` e `feed.xml`. Marcação `SatiricalArticle` (schema.org) para buscadores identificarem a sátira.
 - Páginas com matérias em ISR de 60 s: o que for publicado no painel aparece no site em até 1 minuto, sem novo deploy.
 - Matéria retirada mantém o endereço e responde 410, informando só a data (política de correções).
+- Capa em formato de jornal (tela P01): manchete principal, mais recentes, faixa do Formato 8, grade por território e coluna de formatos.
 - Campo "ponto de partida real" no editor (Categoria A): o que é fato e o que é sátira.
 - Testes de banco para convites, papéis, configuração, painel, sugestões e leitura pública (90 testes no total).
 
@@ -60,4 +74,5 @@ Primeira versão em produção. Junta o M0 (PR #1) e o M1 (PRs #2 e #4).
 - Cor do selo SÁTIRA e dos botões de `#ff385c` para `#e31c5f`, e texto escuro sobre secondary, accent e info, por contraste (ADR 0002).
 
 [Não lançado]: https://github.com/mlucascosta/retorica-dos-absurdos/compare/main...develop
+[0.2.0]: https://github.com/mlucascosta/retorica-dos-absurdos/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mlucascosta/retorica-dos-absurdos/releases/tag/v0.1.0

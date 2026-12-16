@@ -186,6 +186,8 @@ async function avaliar() {
               <textarea v-model="materia.ponto_de_partida" class="textarea w-full" rows="3" maxlength="1500" :disabled="!editavel" aria-label="Ponto de partida real" placeholder="O que é fato: … O que é sátira: …" />
               <span class="text-xs text-base-content/70">Aparece no fim da matéria, com as fontes confirmadas da pauta. O leitor precisa saber o que é real.</span>
             </section>
+
+            <LinhaDoTempoEditor :materia-id="id" :editavel="ESTADOS_LIVRES.includes(materia.status)" />
           </div>
 
           <aside class="flex flex-col gap-6">

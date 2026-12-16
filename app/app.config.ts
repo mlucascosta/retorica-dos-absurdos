@@ -14,6 +14,7 @@ export default defineAppConfig({
     audio: false, // M3+, Piper TTS
   },
   canais: {
+    email: '', // caixa da redação (correções e pedidos LGPD); preencher quando o domínio de e-mail existir
     telegram: '', // preencher quando o canal existir
     instagram: '',
   },
