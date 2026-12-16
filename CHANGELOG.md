@@ -8,6 +8,20 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.3.0] — 2026-12-16 · Linha do tempo, modo especial e páginas institucionais
+
+### Adicionado
+
+- **Modo especial:** reportagem com corpo em HTML e CSS inline (`materias.corpo_html`) e página larga (`materias.especial`). O HTML é sanitizado no servidor (lista de tags e propriedades CSS, sem script, iframe, eventos nem `url()`), conta como conteúdo para versões e verificações, e ganha selo ESPECIAL no site.
+- **Linha do tempo das matérias:** marcos datados (dia, mês ou ano) com fonte, editados no painel (um a um ou colando vários). Aparecem na matéria e em `/linha-do-tempo` só quando a matéria vai ao ar, e congelam depois da publicação. Regras no banco (gatilho + RLS) e 12 testes novos.
+- Três posts no diário de construção: M1, M2 + M3 e linha do tempo.
+- Espaço `canais.email` na configuração para o e-mail da redação (correções e LGPD).
+
+### Alterado
+
+- `/privacidade` reescrita (versão 1.0): o que se trata de leitores e da redação, bases legais, onde os dados ficam (São Paulo), IA, retenção e direitos.
+- `/correcoes`: o que conta como erro numa publicação de sátira, como pedir correção e o que muda na matéria.
+
 ## [0.2.0] — 2026-12-16 · M2 Painel + M3 Matérias no site
 
 ### Adicionado

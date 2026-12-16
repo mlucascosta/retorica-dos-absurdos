@@ -70,6 +70,8 @@ export default defineNuxtConfig({
     '/t/**': { isr: 60, prerender: false },
     '/f/**': { isr: 60, prerender: false },
     '/correcoes': { isr: 300, prerender: false },
+    '/linha-do-tempo': { isr: 300, prerender: false },
+    '/api/publico/linha-do-tempo': { isr: 300 },
     '/sitemap.xml': { isr: 3600, prerender: false },
     '/feed.xml': { isr: 600, prerender: false },
     '/api/publico/**': { isr: 60 },

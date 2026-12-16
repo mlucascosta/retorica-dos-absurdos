@@ -3,7 +3,7 @@ useSeoMeta({
   title: 'Correções',
   description: 'Política de correções e registro público de correções do Retórica dos Absurdos.',
 })
-const { recursos } = useAppConfig()
+const { recursos, canais } = useAppConfig()
 const { data: correcoes } = await useFetch('/api/publico/correcoes', { key: 'correcoes', default: () => [] })
 const NOMES: Record<string, string> = { fato_de_origem: 'Fato de origem', identificacao: 'Identificação', atribuicao: 'Atribuição', outro: 'Outro' }
 </script>
@@ -20,16 +20,50 @@ const NOMES: Record<string, string> = { fato_de_origem: 'Fato de origem', identi
     </header>
 
     <section class="prosa">
+      <h2>O que conta como erro</h2>
+      <p>
+        Sátira inventa de propósito. O que ela não pode inventar é o chão em que pisa. Corrigimos quando erramos algo
+        que apresentamos como real:
+      </p>
+      <ul>
+        <li><strong>Fato de origem:</strong> data, número, lei, documento ou declaração que está no “Ponto de partida real” ou na linha do tempo e está errado.</li>
+        <li><strong>Atribuição:</strong> uma frase ou decisão real creditada à pessoa ou ao órgão errado.</li>
+        <li><strong>Identificação:</strong> faltou deixar claro que um trecho era ficção, ou um documento fictício saiu sem a tarja DOCUMENTO FICTÍCIO — SÁTIRA.</li>
+        <li><strong>Outro:</strong> link quebrado de fonte, captura que não corresponde ao que diz, erro que muda o sentido.</li>
+      </ul>
+      <p>
+        Não é erro discordar da piada, achar o alvo injusto ou não achar graça. Isso é crítica, e é bem-vinda, mas não
+        entra neste registro.
+      </p>
+
       <h2>Como corrigimos</h2>
       <ol>
         <li>Identificamos a informação incorreta.</li>
-        <li>Verificamos sua origem.</li>
-        <li>Corrigimos o conteúdo.</li>
-        <li>Registramos a alteração nesta página quando for relevante.</li>
-        <li>Publicamos esclarecimento se o erro já tiver circulado significativamente.</li>
+        <li>Verificamos sua origem, na fonte primária sempre que existir.</li>
+        <li>Corrigimos o conteúdo. A matéria ganha uma versão nova; a anterior fica guardada no registro interno.</li>
+        <li>Registramos a alteração nesta página e no pé da própria matéria, com o texto antes e depois.</li>
+        <li>Publicamos esclarecimento nos canais onde o erro circulou, quando ele tiver circulado significativamente.</li>
         <li>Retiramos a publicação quando não for possível corrigir adequadamente.</li>
       </ol>
-      <p>Não apagamos silenciosamente um erro relevante. Uma matéria retirada continua com endereço próprio, informando a data e o motivo.</p>
+      <p>
+        Não apagamos silenciosamente um erro relevante. Uma matéria retirada continua com endereço próprio, informando a
+        data e o motivo, e responde com o código 410 para buscadores.
+      </p>
+
+      <h2>Como pedir uma correção</h2>
+      <p v-if="canais.email">
+        Escreva para <a :href="`mailto:${canais.email}?subject=Correção`">{{ canais.email }}</a> com o endereço da matéria,
+        o trecho e, se puder, a fonte que mostra o erro.
+      </p>
+      <p v-else>
+        Abra uma <a href="https://github.com/mlucascosta/retorica-dos-absurdos/issues/new?title=Corre%C3%A7%C3%A3o%3A%20" rel="noopener">issue pública no GitHub</a>
+        com o endereço da matéria, o trecho e a fonte que mostra o erro. Ela é pública: não inclua dados pessoais. O canal
+        por e-mail será publicado aqui assim que estiver no ar.
+      </p>
+      <p>
+        Quem avisou primeiro pode ser creditado na nota da correção, se quiser. Pedidos de remoção por motivo jurídico
+        seguem o protocolo de ocorrências do manual, não esta página.
+      </p>
     </section>
 
     <section class="flex flex-col gap-3" aria-labelledby="titulo-registro">

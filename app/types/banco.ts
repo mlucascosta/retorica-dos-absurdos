@@ -1,5 +1,3 @@
-// Gerado a partir do banco de homologação (Supabase gen types). Não editar à mão.
-
 export type Json =
   | string
   | number
@@ -330,6 +328,51 @@ export type Database = {
         }
         Relationships: []
       }
+      linha_do_tempo: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          data: string
+          fato: string
+          fonte_nome: string | null
+          fonte_url: string | null
+          id: number
+          materia_id: number
+          precisao: Database["public"]["Enums"]["precisao_data"]
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          data: string
+          fato: string
+          fonte_nome?: string | null
+          fonte_url?: string | null
+          id?: never
+          materia_id: number
+          precisao?: Database["public"]["Enums"]["precisao_data"]
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          data?: string
+          fato?: string
+          fonte_nome?: string | null
+          fonte_url?: string | null
+          id?: never
+          materia_id?: number
+          precisao?: Database["public"]["Enums"]["precisao_data"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linha_do_tempo_materia_id_fkey"
+            columns: ["materia_id"]
+            isOneToOne: false
+            referencedRelation: "materias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       log_editorial: {
         Row: {
           acao: string
@@ -424,7 +467,9 @@ export type Database = {
           autor_id: string
           categoria: Database["public"]["Enums"]["categoria"]
           corpo: string | null
+          corpo_html: string | null
           criado_em: string
+          especial: boolean
           formato: number
           id: number
           imagem_ia: boolean
@@ -456,7 +501,9 @@ export type Database = {
           autor_id: string
           categoria: Database["public"]["Enums"]["categoria"]
           corpo?: string | null
+          corpo_html?: string | null
           criado_em?: string
+          especial?: boolean
           formato: number
           id?: never
           imagem_ia?: boolean
@@ -487,7 +534,9 @@ export type Database = {
           autor_id?: string
           categoria?: Database["public"]["Enums"]["categoria"]
           corpo?: string | null
+          corpo_html?: string | null
           criado_em?: string
+          especial?: boolean
           formato?: number
           id?: never
           imagem_ia?: boolean
@@ -1219,6 +1268,7 @@ export type Database = {
       decisao_nome: "nomear" | "ficcionalizar" | "ficticio_obrigatorio"
       decisao_revisor: "aprovar" | "devolver"
       papel: "editor" | "admin" | "revisor_externo" | "assistente_ia"
+      precisao_data: "dia" | "mes" | "ano"
       status_materia:
         | "com_angulo"
         | "formatada"
@@ -1388,6 +1438,7 @@ export const Constants = {
       decisao_nome: ["nomear", "ficcionalizar", "ficticio_obrigatorio"],
       decisao_revisor: ["aprovar", "devolver"],
       papel: ["editor", "admin", "revisor_externo", "assistente_ia"],
+      precisao_data: ["dia", "mes", "ano"],
       status_materia: [
         "com_angulo",
         "formatada",

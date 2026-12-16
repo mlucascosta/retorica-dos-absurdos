@@ -15,7 +15,7 @@ if (retiradaEm.value && import.meta.server) setResponseStatus(useRequestEvent()!
 const formato = computed(() => formatos.find(f => f.numero === materia.value?.formato))
 const territorio = computed(() => territorios.find(t => t.slug === materia.value?.territorio))
 const paragrafos = computed(() => (materia.value?.corpo ?? '').split(/\n\s*\n/).map((p: string) => p.trim()).filter(Boolean))
-const minutos = computed(() => minutosDeLeitura(materia.value?.corpo))
+const minutos = computed(() => minutosDeLeitura(materia.value?.corpo_html ? materia.value.corpo_html.replace(/<[^>]+>/g, ' ') : materia.value?.corpo))
 const url = `${siteUrl}/m/${slug}`
 
 const { data: relacionadas } = await useFetch('/api/publico/materias', {
@@ -84,8 +84,8 @@ const NOMES_CORRECAO: Record<string, string> = { fato_de_origem: 'Fato de origem
     <NuxtLink to="/correcoes" class="font-semibold self-start">Política de correções</NuxtLink>
   </div>
 
-  <div v-else-if="materia" class="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-10">
-    <article class="flex flex-col gap-6 max-w-3xl min-w-0">
+  <div v-else-if="materia" class="grid gap-10" :class="materia.especial ? 'grid-cols-1' : 'lg:grid-cols-[minmax(0,1fr)_300px]'">
+    <article class="flex flex-col gap-6 min-w-0" :class="materia.especial ? 'max-w-4xl mx-auto w-full' : 'max-w-3xl'">
       <nav aria-label="Trilha" class="text-sm text-base-content/70 flex gap-2 flex-wrap">
         <NuxtLink to="/">Início</NuxtLink><span aria-hidden="true">›</span>
         <NuxtLink :to="`/t/${materia.territorio}`">{{ territorio?.nome }}</NuxtLink><span aria-hidden="true">›</span>
@@ -97,6 +97,7 @@ const NOMES_CORRECAO: Record<string, string> = { fato_de_origem: 'Fato de origem
       <header class="flex flex-col gap-4">
         <div class="flex items-center gap-2 flex-wrap">
           <SeloSatira />
+          <span v-if="materia.especial" class="font-mono text-[11px] font-bold tracking-widest uppercase bg-base-content text-base-100 px-2 py-0.5 rounded-sm">Especial</span>
           <RotuloSecao>{{ territorio?.nome }} · {{ formato?.nome }}</RotuloSecao>
           <span class="font-mono text-[11px] tracking-wider text-base-content/70">{{ ROTULO_CATEGORIA[materia.categoria] }}</span>
         </div>
@@ -114,9 +115,16 @@ const NOMES_CORRECAO: Record<string, string> = { fato_de_origem: 'Fato de origem
 
       <p v-if="materia.imagem_ia" class="text-xs text-base-content/70 m-0">Ilustração gerada por IA, identificada conforme o manual.</p>
 
-      <div class="prosa">
+      <!-- eslint-disable-next-line vue/no-v-html -- HTML da redação, sanitizado no servidor (server/utils/html.ts) -->
+      <div v-if="materia.corpo_html" class="materia-especial" v-html="materia.corpo_html" />
+      <div v-else class="prosa">
         <p v-for="(p, i) in paragrafos" :key="i">{{ p }}</p>
       </div>
+
+      <section v-if="data?.linhaDoTempo.length" class="flex flex-col gap-4" aria-labelledby="titulo-linha-do-tempo">
+        <h2 id="titulo-linha-do-tempo" class="font-serif font-extrabold text-xl m-0">Linha do tempo</h2>
+        <LinhaDoTempo :marcos="data.linhaDoTempo" />
+      </section>
 
       <section v-if="materia.categoria === 'A' && (materia.ponto_de_partida || data?.fontes.length)" class="rounded-box bg-base-200 p-5 flex flex-col gap-3" aria-labelledby="titulo-ponto-de-partida">
         <h2 id="titulo-ponto-de-partida" class="font-serif font-extrabold text-xl m-0">Ponto de partida real</h2>
@@ -146,7 +154,7 @@ const NOMES_CORRECAO: Record<string, string> = { fato_de_origem: 'Fato de origem
       <NuxtLink to="/correcoes" class="text-sm self-start">Viu um erro? Veja como corrigimos</NuxtLink>
     </article>
 
-    <aside v-if="doMesmoTerritorio.length" class="flex flex-col gap-4" aria-labelledby="titulo-mesmo-territorio">
+    <aside v-if="doMesmoTerritorio.length" class="flex flex-col gap-4" :class="{ 'max-w-4xl mx-auto w-full': materia.especial }" aria-labelledby="titulo-mesmo-territorio">
       <h2 id="titulo-mesmo-territorio" class="font-serif font-extrabold text-xl m-0">Do mesmo território</h2>
       <CartaoMateria v-for="m in doMesmoTerritorio" :key="m.slug" :materia="m" />
     </aside>
