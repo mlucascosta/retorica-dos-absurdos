@@ -36,7 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.15",
+    "@electric-sql/pglite": "^0.6.3",
     "@nuxt/eslint": "^1.17.0",
     "@types/sanitize-html": "^2.16.2",
     "audit-ci": "^7.1.0",
