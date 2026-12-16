@@ -5,6 +5,7 @@ useSeoMeta({ title: 'Log editorial' })
 interface Entrada { numero: number, entidade: string, ref: string, acao: string, motivo: string | null, em: string, hash: string, por: { nome: string } | null }
 const entradas = ref<Entrada[]>([])
 const integro = ref<boolean | null>(null)
+const primeiraQuebra = ref<number | null>(null)
 const filtro = ref('')
 const carregando = ref(true)
 const falha = ref<string | null>(null)
@@ -25,7 +26,9 @@ async function buscar() {
   ])
   if (l.error) throw l.error
   entradas.value = (l.data ?? []) as unknown as Entrada[]
-  integro.value = v.error ? null : Boolean(v.data)
+  // verificar_log() devolve o número da primeira linha adulterada, ou null se a cadeia está íntegra.
+  integro.value = v.error ? null : v.data === null
+  primeiraQuebra.value = v.error ? null : (v.data as number | null)
 }
 
 function linkDe(e: Entrada) {
@@ -76,7 +79,7 @@ onMounted(async () => {
     </AdminCabecalho>
 
     <div v-if="integro !== null" role="status" class="alert mb-4" :class="integro ? 'alert-success' : 'alert-error'">
-      <span>{{ integro ? 'Cadeia de hash íntegra: nenhuma linha foi alterada ou apagada.' : 'A cadeia de hash está quebrada. Alguém alterou o log fora das funções do banco. Avise a direção.' }}</span>
+      <span>{{ integro ? 'Cadeia de hash íntegra: nenhuma linha foi alterada ou apagada.' : `A cadeia de hash está quebrada a partir da linha ${primeiraQuebra}. Alguém alterou o log fora das funções do banco. Avise a direção.` }}</span>
     </div>
 
     <AdminCarregando :carregando="carregando" :falha="falha">

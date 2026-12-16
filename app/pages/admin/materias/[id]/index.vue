@@ -13,6 +13,7 @@ const CAMPOS_EDITAVEIS = [
 const route = useRoute()
 const id = Number(route.params.id)
 const { territorios, formatos, tecnicas, carregar: carregarTax } = useTaxonomias()
+const { ehAdmin } = useSessao()
 const materia = ref<Materia | null>(null)
 const original = ref('')
 const versoes = ref<{ numero: number, criado_em: string, autor: { nome: string } | null }[]>([])
@@ -132,7 +133,7 @@ async function avaliar() {
           </template>
           <NuxtLink v-if="['em_revisao', 'aprovada', 'publicada', 'avaliada'].includes(materia.status)" :to="`/admin/materias/${id}/revisao`" class="btn btn-sm">Controle editorial</NuxtLink>
           <button v-if="materia.status === 'publicada'" class="btn btn-sm btn-primary" @click="avaliar">Avaliar</button>
-          <button v-if="ESTADOS_LIVRES.includes(materia.status)" class="btn btn-sm btn-ghost" @click="descartar">Descartar</button>
+          <button v-if="ehAdmin && ESTADOS_LIVRES.includes(materia.status)" class="btn btn-sm btn-ghost" @click="descartar">Descartar</button>
         </AdminCabecalho>
 
         <div v-if="ESTADOS_LIVRES.includes(materia.status)" class="flex flex-wrap items-center gap-2 mb-6 text-sm">
