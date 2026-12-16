@@ -467,7 +467,9 @@ export type Database = {
           autor_id: string
           categoria: Database["public"]["Enums"]["categoria"]
           corpo: string | null
+          corpo_html: string | null
           criado_em: string
+          especial: boolean
           formato: number
           id: number
           imagem_ia: boolean
@@ -499,7 +501,9 @@ export type Database = {
           autor_id: string
           categoria: Database["public"]["Enums"]["categoria"]
           corpo?: string | null
+          corpo_html?: string | null
           criado_em?: string
+          especial?: boolean
           formato: number
           id?: never
           imagem_ia?: boolean
@@ -530,7 +534,9 @@ export type Database = {
           autor_id?: string
           categoria?: Database["public"]["Enums"]["categoria"]
           corpo?: string | null
+          corpo_html?: string | null
           criado_em?: string
+          especial?: boolean
           formato?: number
           id?: never
           imagem_ia?: boolean
