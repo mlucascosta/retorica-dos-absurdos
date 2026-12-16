@@ -33,6 +33,11 @@ Primeira versão em produção. Junta o M0 (PR #1) e o M1 (PRs #2 e #4).
 - Teste automático do contraste do tema (WCAG 2.2 AA).
 - ADRs 0001 a 0003.
 
+### Segurança
+
+- Dependências atualizadas antes do release (vite, ws, cross-spawn e outras com alertas altos e críticos publicados depois de 5/nov).
+- `tar` forçado para 8.x dentro do `@mapbox/node-pre-gyp` (ferramenta de build da Vercel), via `overrides` no `package.json`.
+
 ### Alterado em relação ao design
 
 - Cor do selo SÁTIRA e dos botões de `#ff385c` para `#e31c5f`, e texto escuro sobre secondary, accent e info, por contraste (ADR 0002).
