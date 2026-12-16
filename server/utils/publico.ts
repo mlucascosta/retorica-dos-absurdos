@@ -16,12 +16,14 @@ export interface MateriaResumo {
   categoria: 'A' | 'B' | 'C'
   imagem_ia: boolean
   publicada_em: string
+  especial: boolean
 }
 
 export interface MateriaCompleta extends MateriaResumo {
   corpo: string | null
   tecnica: string | null
   ponto_de_partida: string | null
+  corpo_html: string | null
   versao: number
 }
 
@@ -30,8 +32,8 @@ export interface MarcoPublico { id: number, materia_id: number, data: string, pr
 const COLUNAS_MARCO = 'id,materia_id,data,precisao,fato,fonte_nome,fonte_url'
 export interface CorrecaoPublica { id: number, materia_id: number, tipo: string, antes: string, depois: string, nota_publica: string | null, publicada_em: string }
 
-export const COLUNAS_RESUMO = 'id,slug,manchete,subtitulo,formato,territorio,categoria,imagem_ia,publicada_em'
-const COLUNAS_COMPLETA = `${COLUNAS_RESUMO},corpo,tecnica,ponto_de_partida,versao`
+export const COLUNAS_RESUMO = 'id,slug,manchete,subtitulo,formato,territorio,categoria,imagem_ia,publicada_em,especial'
+const COLUNAS_COMPLETA = `${COLUNAS_RESUMO},corpo,tecnica,ponto_de_partida,corpo_html,versao`
 const NO_AR = 'in.(publicada,avaliada)'
 
 function config(event?: H3Event) {
@@ -78,7 +80,8 @@ export interface MateriaPublica {
 export async function buscarMateria(event: H3Event | undefined, slug: string): Promise<MateriaPublica | null> {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null
   const r = await rest<MateriaCompleta[]>(event, 'materias', { select: COLUNAS_COMPLETA, status: NO_AR, slug: `eq.${slug}`, limit: 1 })
-  const materia = r?.[0]
+  const bruta = r?.[0]
+  const materia = bruta ? { ...bruta, corpo_html: sanitizarHtmlEspecial(bruta.corpo_html) } : undefined
   if (!materia) {
     const retiradaEm = await rest<string | null>(event, 'rpc/retirada_publica', {}, { method: 'POST', body: { p_slug: slug } })
     return retiradaEm ? { materia: null, fontes: [], correcoes: [], linhaDoTempo: [], retiradaEm } : null

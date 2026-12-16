@@ -102,3 +102,17 @@
   color: inherit;
   text-decoration: none;
 }
+
+/* Reportagem especial: o HTML traz o próprio estilo inline; aqui só a moldura. */
+.materia-especial {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.materia-especial table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.materia-especial a {
+  color: var(--color-link, inherit);
+}

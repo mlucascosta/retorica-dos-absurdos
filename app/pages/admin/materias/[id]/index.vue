@@ -7,7 +7,7 @@ type Materia = Database['public']['Tables']['materias']['Row']
 const CAMPOS_EDITAVEIS = [
   'slug', 'manchete', 'subtitulo', 'mov_realidade', 'mov_contradicao', 'mov_extrapolacao', 'mov_escalada', 'mov_arremate',
   'corpo', 'formato', 'tecnica', 'tecnica_complementar', 'territorio', 'categoria', 'alvo_descricao', 'alvo_identificavel',
-  'pessoa_identificavel', 'imagem_ia', 'anuncios_ativos', 'motivo_sem_ads', 'ponto_de_partida',
+  'pessoa_identificavel', 'imagem_ia', 'anuncios_ativos', 'motivo_sem_ads', 'ponto_de_partida', 'especial', 'corpo_html',
 ] as const
 
 const route = useRoute()
@@ -179,6 +179,15 @@ async function avaliar() {
               </div>
               <textarea v-model="materia.corpo" class="textarea w-full font-serif text-[17px] leading-relaxed" rows="18" :disabled="!editavel" aria-label="Texto final" />
               <span class="text-xs text-base-content/70">Parágrafos separados por linha em branco. Sugestões da IA entram como comentário ao lado, nunca direto aqui.</span>
+            </section>
+
+            <section class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-2">
+              <div class="flex items-baseline justify-between gap-2">
+                <h2 class="font-serif font-extrabold text-xl m-0">Corpo em HTML (modo especial)</h2>
+                <label class="flex items-center gap-2 text-sm"><input v-model="materia.especial" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Reportagem especial</label>
+              </div>
+              <textarea v-model="materia.corpo_html" class="textarea w-full font-mono text-xs" rows="10" :disabled="!editavel" aria-label="Corpo em HTML" placeholder="<section style=&quot;…&quot;>…</section>" />
+              <span class="text-xs text-base-content/70">Opcional. Quando preenchido, substitui o texto final no site. Aceita CSS inline; scripts, iframes e formulários são removidos antes de chegar ao leitor. O texto final continua obrigatório para revisão.</span>
             </section>
 
             <section v-if="materia.categoria === 'A'" class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-2">
