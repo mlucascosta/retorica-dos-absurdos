@@ -17,4 +17,55 @@ describe('sanitizarHtmlEspecial', () => {
   it('vazio vira null', () => {
     expect(sanitizarHtmlEspecial('')).toBeNull()
   })
+
+  describe('nenhum JavaScript vindo do banco', () => {
+    const casos = [
+      '<img src="x" onerror="alert(1)">',
+      '<svg onload="alert(1)"><script>alert(1)</script></svg>',
+      '<details open ontoggle="alert(1)">x</details>',
+      '<a href="JaVaScRiPt:alert(1)">x</a>',
+      '<a href="data:text/html,<script>alert(1)</script>">x</a>',
+      '<iframe srcdoc="<script>alert(1)</script>"></iframe>',
+      '<object data="x"></object><embed src="x"><form action="https://x"><input></form>',
+      '<style>body{background:url(javascript:alert(1))}</style>',
+      '<p style="background-image: url(javascript:alert(1))">x</p>',
+      '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+      '<base href="https://x/">',
+      '<div data-youtube="p5xl4hTeNc0" onclick="alert(1)">x</div>',
+    ]
+    it.each(casos)('neutraliza %s', (entrada) => {
+      const r = sanitizarHtmlEspecial(entrada) ?? ''
+      expect(r).not.toMatch(/<script|<svg|<style|<object|<embed|<form|<meta|<base|<img|srcdoc|javascript:|data:text|\son[a-z]+=/i)
+    })
+  })
+
+  describe('vídeo do YouTube', () => {
+    it('monta o iframe a partir do marcador com ID válido', () => {
+      const r = sanitizarHtmlEspecial('<div data-youtube="p5xl4hTeNc0"></div>') ?? ''
+      expect(r).toContain('<iframe src="https://www.youtube-nocookie.com/embed/p5xl4hTeNc0"')
+      expect(r).toContain('sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"')
+      expect(r.match(/<iframe/g)).toHaveLength(1)
+    })
+    it('descarta outros atributos do marcador e mantém a legenda', () => {
+      const r = sanitizarHtmlEspecial('<div data-youtube="p5xl4hTeNc0" style="color:red" class="x"><p>Legenda</p></div>') ?? ''
+      expect(r).toContain('youtube-nocookie.com/embed/p5xl4hTeNc0')
+      expect(r).toContain('<p>Legenda</p>')
+      expect(r).not.toContain('class="x"')
+    })
+    it('ignora ID inválido ou com tentativa de injeção', () => {
+      for (const id of ['curto', 'p5xl4hTeNc0" onload="alert(1)', '../../evil00', 'p5xl4hTeNc0x']) {
+        const r = sanitizarHtmlEspecial(`<div data-youtube='${id}'></div>`) ?? ''
+        expect(r).not.toContain('<iframe')
+        expect(r).not.toMatch(/onload/i)
+      }
+    })
+    it('iframe escrito direto no HTML continua bloqueado', () => {
+      const r = sanitizarHtmlEspecial('<iframe src="https://www.youtube-nocookie.com/embed/p5xl4hTeNc0"></iframe>')
+      expect(r).toBe('')
+    })
+    it('marcador escrito como texto não vira iframe', () => {
+      const r = sanitizarHtmlEspecial('<p>&lt;div data-youtube="p5xl4hTeNc0"&gt;</p>') ?? ''
+      expect(r).not.toContain('<iframe')
+    })
+  })
 })

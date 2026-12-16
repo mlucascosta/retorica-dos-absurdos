@@ -1,9 +1,23 @@
 import sanitizeHtml from 'sanitize-html'
 
 /**
- * HTML das reportagens especiais. Vem da redação, mas passa por lista de permissões antes de ir ao leitor:
- * sem script, iframe, formulário, evento on*, nem url() em CSS. Links externos ganham rel seguro.
+ * HTML das reportagens especiais. Vem do banco e NUNCA executa JavaScript no site:
+ * lista de permissões sem script, iframe, svg, formulário, evento on*, javascript: nem url() em CSS.
+ * Links externos ganham rel seguro.
+ *
+ * Vídeo do YouTube: a redação escreve só o marcador `<div data-youtube="ID"></div>` (ID de 11 caracteres).
+ * O iframe é montado aqui, por este código, depois da limpeza, em youtube-nocookie.com e com sandbox.
+ * Nenhum iframe vindo do banco passa.
  */
+const ID_YOUTUBE = /^[A-Za-z0-9_-]{11}$/
+
+function iframeYoutube(id: string): string {
+  return '<div class="video-youtube" style="position:relative;width:100%;aspect-ratio:16/9;margin:0 0 12px 0;border-radius:12px;overflow:hidden;background:#000">'
+    + `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Vídeo do YouTube" loading="lazy"`
+    + ' referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen'
+    + ' sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"'
+    + ' style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>'
+}
 const CSS_VALOR = [/^(?!.*(?:url\s*\(|expression\s*\(|@import|javascript:))[^;{}<>\\]*$/i]
 const PROPRIEDADES = [
   'color', 'background', 'background-color', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right',
@@ -18,7 +32,7 @@ const PROPRIEDADES = [
 
 export function sanitizarHtmlEspecial(html: string | null | undefined): string | null {
   if (!html) return null
-  return sanitizeHtml(html, {
+  const limpo = sanitizeHtml(html, {
     allowedTags: [
       'section', 'article', 'header', 'footer', 'aside', 'figure', 'figcaption', 'div', 'span', 'p', 'br', 'hr',
       'h2', 'h3', 'h4', 'blockquote', 'cite', 'q', 'strong', 'b', 'em', 'i', 's', 'small', 'sup', 'sub', 'mark', 'abbr', 'time',
@@ -32,16 +46,24 @@ export function sanitizarHtmlEspecial(html: string | null | undefined): string |
       'th': ['colspan', 'rowspan', 'scope'],
       'abbr': ['title'],
       'ol': ['start'],
+      'div': ['data-youtube'],
     },
     allowedSchemes: ['https', 'mailto'],
     allowedSchemesAppliedToAttributes: ['href'],
     allowProtocolRelative: false,
     allowedStyles: { '*': Object.fromEntries(PROPRIEDADES.map(p => [p, CSS_VALOR])) },
     transformTags: {
+      // O marcador de vídeo fica só com o ID validado; qualquer outro atributo é descartado.
+      div: (tag, attribs) => {
+        if (attribs['data-youtube'] === undefined) return { tagName: 'div', attribs }
+        const id = attribs['data-youtube']
+        return ID_YOUTUBE.test(id) ? { tagName: 'div', attribs: { 'data-youtube': id } } : { tagName: 'div', attribs: {} }
+      },
       a: (tag, attribs) => {
         const externo = /^https:\/\//.test(attribs.href ?? '')
         return { tagName: 'a', attribs: externo ? { ...attribs, rel: 'noopener noreferrer nofollow', target: '_blank' } : attribs }
       },
     },
   })
+  return limpo.replace(/<div data-youtube="([A-Za-z0-9_-]{11})">/g, (_m, id: string) => `<div>${iframeYoutube(id)}`)
 }
