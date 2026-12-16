@@ -4,6 +4,8 @@ useSeoMeta({
   description: 'Política de correções e registro público de correções do Retórica dos Absurdos.',
 })
 const { recursos } = useAppConfig()
+const { data: correcoes } = await useFetch('/api/publico/correcoes', { key: 'correcoes', default: () => [] })
+const NOMES: Record<string, string> = { fato_de_origem: 'Fato de origem', identificacao: 'Identificação', atribuicao: 'Atribuição', outro: 'Outro' }
 </script>
 
 <template>
@@ -44,8 +46,18 @@ const { recursos } = useAppConfig()
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td colspan="5" class="text-center text-base-content/70 py-8">Nenhuma correção registrada até agora. Nenhuma matéria foi publicada ainda, o que ajuda.</td>
+            <tr v-if="!correcoes?.length">
+              <td colspan="5" class="text-center text-base-content/70 py-8">Nenhuma correção registrada até agora.</td>
+            </tr>
+            <tr v-for="c in correcoes" :key="c.id">
+              <td class="whitespace-nowrap">{{ dataPublicacao(c.publicada_em) }}</td>
+              <td>
+                <NuxtLink v-if="c.materia" :to="`/m/${c.materia.slug}`">{{ c.materia.manchete }}</NuxtLink>
+                <span v-else class="text-base-content/70">Matéria retirada do ar</span>
+              </td>
+              <td><s>{{ c.antes }}</s></td>
+              <td>{{ c.depois }}<div v-if="c.nota_publica" class="text-xs text-base-content/70">{{ c.nota_publica }}</div></td>
+              <td>{{ NOMES[c.tipo] ?? c.tipo }}</td>
             </tr>
           </tbody>
         </table>
