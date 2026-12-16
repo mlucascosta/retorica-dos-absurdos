@@ -15,7 +15,6 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 - **Dispensa do revisor externo para pessoas públicas com prova:** o admin pode dispensar, por versão, com justificativa de 80+ caracteres; não vale com pessoa privada, aparência física, vítimas ou menores na matriz; em Categoria A exige fonte confirmada com arquivamento triplo. Vai para o log e aparece na página da matéria.
 - **Publicação agendada e fila com cadência:** o admin agenda uma matéria aprovada para um horário ou a coloca na fila (próximo horário livre conforme intervalo e janela em `/admin/config`). O banco publica sozinho a cada 5 minutos (pg_cron). Nada é aprovado automaticamente.
 
-
 ## [0.3.0] — 2026-12-16 · Linha do tempo, modo especial e páginas institucionais
 
 ### Adicionado
