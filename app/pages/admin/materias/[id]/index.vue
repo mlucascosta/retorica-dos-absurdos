@@ -26,7 +26,11 @@ useSeoMeta({ title: () => materia.value?.manchete ?? 'Matéria' })
 const ESTADOS_LIVRES: StatusMateria[] = ['com_angulo', 'formatada', 'rascunho']
 const editavel = computed(() => !!materia.value && [...ESTADOS_LIVRES, 'em_revisao', 'aprovada'].includes(materia.value.status))
 const alterado = computed(() => !!materia.value && JSON.stringify(recorte(materia.value)) !== original.value)
-const palavras = computed(() => (materia.value?.corpo ?? '').trim().split(/\s+/).filter(Boolean).length)
+const palavras = computed(() => {
+  const html = materia.value?.corpo_html
+  const texto = html ? html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ') : (materia.value?.corpo ?? '')
+  return texto.trim().split(/\s+/).filter(Boolean).length
+})
 const movimentosCompletos = computed(() => MOVIMENTOS.every(m => (materia.value?.[m.campo] ?? '').trim().length > 0))
 const formatoAtual = computed(() => formatos.value.find(f => f.numero === materia.value?.formato))
 
@@ -116,145 +120,182 @@ async function avaliar() {
 </script>
 
 <template>
-  <div>
+  <div class="-mt-2">
     <AdminCarregando :carregando="carregando" :falha="falha">
-      <div v-if="materia">
-        <AdminCabecalho :titulo="materia.manchete" :subtitulo="`${ROTULO_STATUS_MATERIA[materia.status]} · v${materia.versao}${alterado ? ' · alterações não salvas' : ''}`">
-          <template #antes>
-            <NuxtLink :to="materia.pauta_id ? `/admin/pautas/${materia.pauta_id}` : '/admin/materias'" class="text-sm no-underline">
-              ← {{ materia.pauta_id ? `Pauta #${materia.pauta_id}` : 'Matérias' }}
-            </NuxtLink>
-          </template>
-          <template v-if="editavel">
-            <button class="btn btn-sm" :disabled="!alterado || salvando" @click="salvar">Salvar</button>
-            <button v-if="ESTADOS_LIVRES.includes(materia.status)" class="btn btn-sm btn-primary" :disabled="!movimentosCompletos" :title="movimentosCompletos ? '' : 'Preencha os cinco movimentos'" @click="enviar">
-              Enviar para controle editorial
-            </button>
-          </template>
-          <NuxtLink v-if="['em_revisao', 'aprovada', 'publicada', 'avaliada'].includes(materia.status)" :to="`/admin/materias/${id}/revisao`" class="btn btn-sm">Controle editorial</NuxtLink>
-          <button v-if="materia.status === 'publicada'" class="btn btn-sm btn-primary" @click="avaliar">Avaliar</button>
-          <button v-if="ehAdmin && ESTADOS_LIVRES.includes(materia.status)" class="btn btn-sm btn-ghost" @click="descartar">Descartar</button>
-        </AdminCabecalho>
-
-        <div v-if="ESTADOS_LIVRES.includes(materia.status)" class="flex flex-wrap items-center gap-2 mb-6 text-sm">
-          <span class="text-base-content/75">Etapa:</span>
-          <div class="join">
-            <button v-for="(r, s) in { com_angulo: '3 · Piada', formatada: '4 · Formato', rascunho: '5 · Redação' }" :key="s" class="btn btn-xs join-item" :class="{ 'btn-active btn-neutral': materia.status === s }" @click="marcar(s)">
-              {{ r }}
-            </button>
+      <div v-if="materia" class="flex flex-col gap-6">
+        <!-- Barra fixa: onde estou, estado e ações -->
+        <div class="sticky top-0 z-20 -mx-4 lg:-mx-8 px-4 lg:px-8 py-2.5 bg-base-100/90 backdrop-blur border-b border-base-300 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <NuxtLink :to="materia.pauta_id ? `/admin/pautas/${materia.pauta_id}` : '/admin/materias'" class="btn btn-ghost btn-sm btn-square" :aria-label="materia.pauta_id ? `Voltar à pauta #${materia.pauta_id}` : 'Voltar às matérias'">
+            <Icon name="ion:arrow-back-outline" class="text-lg" />
+          </NuxtLink>
+          <div class="flex items-center gap-2 min-w-0 text-sm">
+            <span class="badge badge-sm" :class="materia.status === 'publicada' ? 'badge-success' : materia.status === 'em_revisao' || materia.status === 'aprovada' ? 'badge-warning' : 'badge-ghost'">{{ ROTULO_STATUS_MATERIA[materia.status] }}</span>
+            <span class="font-mono text-xs text-base-content/60">v{{ materia.versao }}</span>
+            <span v-if="alterado" class="flex items-center gap-1.5 text-xs text-warning-content/90"><span class="size-2 rounded-full bg-warning" aria-hidden="true" />Não salvo</span>
+            <span v-else class="flex items-center gap-1.5 text-xs text-base-content/60"><Icon name="ion:cloud-done-outline" />Salvo</span>
+          </div>
+          <div class="ml-auto flex flex-wrap items-center gap-2">
+            <NuxtLink v-if="['publicada', 'avaliada'].includes(materia.status)" :to="`/m/${materia.slug}`" target="_blank" class="btn btn-ghost btn-sm"><Icon name="ion:open-outline" />Ver no site</NuxtLink>
+            <button v-if="ehAdmin && ESTADOS_LIVRES.includes(materia.status)" class="btn btn-ghost btn-sm text-error" @click="descartar"><Icon name="ion:trash-outline" />Descartar</button>
+            <NuxtLink v-if="['em_revisao', 'aprovada', 'publicada', 'avaliada'].includes(materia.status)" :to="`/admin/materias/${id}/revisao`" class="btn btn-sm"><Icon name="ion:shield-checkmark-outline" />Controle editorial</NuxtLink>
+            <button v-if="materia.status === 'publicada'" class="btn btn-sm" @click="avaliar">Avaliar</button>
+            <template v-if="editavel">
+              <button class="btn btn-sm" :disabled="!alterado || salvando" @click="salvar">
+                <span v-if="salvando" class="loading loading-spinner loading-xs" />Salvar
+              </button>
+              <button v-if="ESTADOS_LIVRES.includes(materia.status)" class="btn btn-sm btn-primary" :disabled="!movimentosCompletos" :title="movimentosCompletos ? '' : 'Preencha o roteiro da piada (cinco movimentos)'" @click="enviar">
+                <Icon name="ion:paper-plane" />Enviar para controle
+              </button>
+            </template>
           </div>
         </div>
 
-        <div class="grid xl:grid-cols-[1fr_340px] gap-6">
-          <div class="flex flex-col gap-6">
-            <section class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-4">
-              <TarjaFormato v-if="formatoAtual?.tarja" :texto="formatoAtual.tarja" />
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-semibold">Manchete</span>
-                <input v-model="materia.manchete" class="input w-full font-serif text-lg font-bold" :disabled="!editavel">
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-semibold">Subtítulo</span>
-                <input v-model="materia.subtitulo" class="input w-full" :disabled="!editavel">
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-semibold">Endereço (slug)</span>
-                <input v-model="materia.slug" class="input input-sm w-full font-mono" pattern="[a-z0-9]+(-[a-z0-9]+)*" :disabled="!editavel">
-              </label>
-            </section>
+        <div class="grid xl:grid-cols-[minmax(0,1fr)_320px] gap-8 items-start">
+          <!-- Coluna de escrita -->
+          <main class="flex flex-col gap-6 min-w-0 max-w-[860px] w-full mx-auto">
+            <TarjaFormato v-if="formatoAtual?.tarja" :texto="formatoAtual.tarja" />
+            <div class="flex flex-col gap-2">
+              <textarea
+                v-model="materia.manchete" rows="1" class="w-full resize-none bg-transparent border-0 outline-none font-serif font-extrabold text-3xl md:text-[40px] leading-[1.1] tracking-tight placeholder:text-base-content/30 field-sizing-content"
+                placeholder="Manchete" aria-label="Manchete" :disabled="!editavel"
+              />
+              <textarea
+                v-model="materia.subtitulo" rows="1" class="w-full resize-none bg-transparent border-0 outline-none font-serif italic text-xl text-base-content/80 placeholder:text-base-content/30 field-sizing-content"
+                placeholder="Subtítulo (opcional)" aria-label="Subtítulo" :disabled="!editavel"
+              />
+            </div>
 
-            <section class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-4">
-              <h2 class="font-serif font-extrabold text-xl m-0">Cinco movimentos</h2>
-              <label v-for="(m, i) in MOVIMENTOS" :key="m.campo" class="flex flex-col gap-1.5">
-                <span class="text-sm font-semibold">{{ i + 1 }} · {{ m.nome }}</span>
-                <textarea v-model="materia[m.campo]" class="textarea w-full" rows="3" :disabled="!editavel" />
-                <span class="text-xs text-base-content/70">{{ m.pergunta }}</span>
-              </label>
-            </section>
+            <ClientOnly>
+              <EditorMateria v-model="materia.corpo_html" :editavel="editavel" :texto-inicial="materia.corpo" @texto="materia.corpo = $event" />
+              <template #fallback>
+                <AdminCarregando :carregando="true" />
+              </template>
+            </ClientOnly>
 
-            <section class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-3">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 class="font-serif font-extrabold text-xl m-0">Texto da matéria</h2>
-                <div class="flex items-center gap-4">
-                  <label class="flex items-center gap-2 text-sm"><input v-model="materia.especial" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Reportagem especial (página larga)</label>
-                  <span class="font-mono text-xs text-base-content/70">{{ palavras }} palavras</span>
-                </div>
+            <details class="collapse collapse-arrow bg-base-100 border border-base-300" :open="!movimentosCompletos">
+              <summary class="collapse-title font-semibold flex items-center gap-2">
+                Roteiro da piada · cinco movimentos
+                <span class="badge badge-sm" :class="movimentosCompletos ? 'badge-success' : 'badge-ghost'">{{ MOVIMENTOS.filter(m => (materia?.[m.campo] ?? '').trim()).length }}/5</span>
+              </summary>
+              <div class="collapse-content flex flex-col gap-4">
+                <label v-for="(m, i) in MOVIMENTOS" :key="m.campo" class="flex flex-col gap-1.5">
+                  <span class="text-sm font-semibold">{{ i + 1 }} · {{ m.nome }} <span class="font-normal text-base-content/60">— {{ m.pergunta }}</span></span>
+                  <textarea v-model="materia[m.campo]" class="textarea w-full field-sizing-content min-h-16" :disabled="!editavel" />
+                </label>
               </div>
-              <ClientOnly>
-                <EditorMateria v-model="materia.corpo_html" :editavel="editavel" :texto-inicial="materia.corpo" @texto="materia.corpo = $event" />
-                <template #fallback>
-                  <AdminCarregando :carregando="true" />
-                </template>
-              </ClientOnly>
-              <span class="text-xs text-base-content/70">O que você vê na Prévia é o que vai ao ar. O texto corrido usado na revisão e na contagem de palavras é gerado daqui. Sugestões da IA entram como comentário ao lado, nunca direto no texto.</span>
-            </section>
+            </details>
 
-            <section v-if="materia.categoria === 'A'" class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-2">
-              <h2 class="font-serif font-extrabold text-xl m-0">Ponto de partida real</h2>
-              <textarea v-model="materia.ponto_de_partida" class="textarea w-full" rows="3" maxlength="1500" :disabled="!editavel" aria-label="Ponto de partida real" placeholder="O que é fato: … O que é sátira: …" />
-              <span class="text-xs text-base-content/70">Aparece no fim da matéria, com as fontes confirmadas da pauta. O leitor precisa saber o que é real.</span>
-            </section>
+            <details v-if="materia.categoria === 'A'" class="collapse collapse-arrow bg-base-100 border border-base-300" open>
+              <summary class="collapse-title font-semibold">Ponto de partida real</summary>
+              <div class="collapse-content flex flex-col gap-2">
+                <textarea v-model="materia.ponto_de_partida" class="textarea w-full field-sizing-content min-h-20" maxlength="1500" :disabled="!editavel" aria-label="Ponto de partida real" placeholder="O que é fato: … O que é sátira: …" />
+                <span class="text-xs text-base-content/70">Aparece no fim da matéria, com as fontes confirmadas da pauta. O leitor precisa saber o que é real.</span>
+              </div>
+            </details>
 
             <LinhaDoTempoEditor :materia-id="id" :editavel="ESTADOS_LIVRES.includes(materia.status)" />
-          </div>
+          </main>
 
-          <aside class="flex flex-col gap-6">
-            <section class="rounded-box bg-base-100 border border-base-300 p-4 flex flex-col gap-3">
-              <h2 class="font-serif font-extrabold text-lg m-0">Classificação</h2>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-semibold">Formato</span>
-                <select v-model.number="materia.formato" class="select select-sm w-full" :disabled="!editavel">
-                  <option v-for="f in formatos" :key="f.numero" :value="f.numero">{{ String(f.numero).padStart(2, '0') }} · {{ f.nome }}</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-semibold">Técnica predominante</span>
-                <select v-model="materia.tecnica" class="select select-sm w-full" :disabled="!editavel">
-                  <option :value="null">—</option>
-                  <option v-for="t in tecnicas" :key="t.slug" :value="t.slug">{{ t.nome }}</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-semibold">Técnica complementar</span>
-                <select v-model="materia.tecnica_complementar" class="select select-sm w-full" :disabled="!editavel">
-                  <option :value="null">—</option>
-                  <option v-for="t in tecnicas" :key="t.slug" :value="t.slug">{{ t.nome }}</option>
-                </select>
-              </label>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-semibold">Território</span>
-                <select v-model="materia.territorio" class="select select-sm w-full" :disabled="!editavel">
-                  <option v-for="t in territorios" :key="t.slug" :value="t.slug">{{ t.nome }}</option>
-                </select>
-              </label>
-              <fieldset class="flex flex-col gap-1">
-                <legend class="text-xs font-semibold mb-1">Categoria</legend>
-                <div class="join">
-                  <input v-for="c in ['A', 'B', 'C'] as const" :key="c" v-model="materia.categoria" type="radio" name="categoria" class="join-item btn btn-sm" :value="c" :aria-label="c" :disabled="!editavel || (c === 'A' && !materia.pauta_id)">
+          <!-- Painel de configurações -->
+          <aside class="flex flex-col gap-3 xl:sticky xl:top-16">
+            <details class="collapse collapse-arrow bg-base-100 border border-base-300" open>
+              <summary class="collapse-title text-sm font-bold uppercase tracking-wider">Publicação</summary>
+              <div class="collapse-content flex flex-col gap-3 text-sm">
+                <div v-if="ESTADOS_LIVRES.includes(materia.status)" class="flex flex-col gap-1.5">
+                  <span class="text-xs font-semibold text-base-content/70">Etapa</span>
+                  <ul class="steps steps-horizontal w-full text-xs">
+                    <li
+                      v-for="(r, s) in { com_angulo: 'Piada', formatada: 'Formato', rascunho: 'Redação' }" :key="s"
+                      class="step cursor-pointer" :class="{ 'step-primary': ESTADOS_LIVRES.indexOf(materia.status) >= ESTADOS_LIVRES.indexOf(s) }"
+                      role="button" tabindex="0" @click="marcar(s)" @keydown.enter="marcar(s)"
+                    >
+                      {{ r }}
+                    </li>
+                  </ul>
                 </div>
-              </fieldset>
-              <label class="flex flex-col gap-1">
-                <span class="text-xs font-semibold">Alvo (regra 2)</span>
-                <input v-model="materia.alvo_descricao" class="input input-sm w-full" placeholder="Ex.: Empresa · instituição financeira" :disabled="!editavel">
-              </label>
-              <label class="flex items-center gap-2 text-sm"><input v-model="materia.alvo_identificavel" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Alvo identificável</label>
-              <label class="flex items-center gap-2 text-sm"><input v-model="materia.pessoa_identificavel" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Pessoa real identificável</label>
-              <label class="flex items-center gap-2 text-sm"><input v-model="materia.imagem_ia" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Imagem gerada por IA</label>
-              <label class="flex items-center gap-2 text-sm"><input v-model="materia.anuncios_ativos" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Exibir anúncios</label>
-              <input v-if="!materia.anuncios_ativos" v-model="materia.motivo_sem_ads" class="input input-xs w-full" placeholder="Motivo sem anúncios (opcional)" :disabled="!editavel" aria-label="Motivo sem anúncios">
-            </section>
+                <label class="flex flex-col gap-1">
+                  <span class="text-xs font-semibold text-base-content/70">Endereço</span>
+                  <div class="join w-full">
+                    <span class="join-item px-2 flex items-center bg-base-200 border border-base-300 font-mono text-xs text-base-content/60">/m/</span>
+                    <input v-model="materia.slug" class="input input-sm join-item w-full font-mono" pattern="[a-z0-9]+(-[a-z0-9]+)*" :disabled="!editavel">
+                  </div>
+                </label>
+                <label class="flex items-center justify-between gap-2">
+                  <span>Reportagem especial <span class="text-xs text-base-content/60">(página larga)</span></span>
+                  <input v-model="materia.especial" type="checkbox" class="toggle toggle-sm toggle-primary" :disabled="!editavel">
+                </label>
+                <div class="flex justify-between text-xs text-base-content/70 border-t border-base-300 pt-2">
+                  <span>{{ palavras }} palavras</span>
+                  <span>~{{ Math.max(1, Math.round(palavras / 200)) }} min de leitura</span>
+                </div>
+              </div>
+            </details>
+
+            <details class="collapse collapse-arrow bg-base-100 border border-base-300" open>
+              <summary class="collapse-title text-sm font-bold uppercase tracking-wider">Classificação</summary>
+              <div class="collapse-content flex flex-col gap-3">
+                <label class="flex flex-col gap-1">
+                  <span class="text-xs font-semibold text-base-content/70">Formato</span>
+                  <select v-model.number="materia.formato" class="select select-sm w-full" :disabled="!editavel">
+                    <option v-for="f in formatos" :key="f.numero" :value="f.numero">{{ String(f.numero).padStart(2, '0') }} · {{ f.nome }}</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-xs font-semibold text-base-content/70">Território</span>
+                  <select v-model="materia.territorio" class="select select-sm w-full" :disabled="!editavel">
+                    <option v-for="t in territorios" :key="t.slug" :value="t.slug">{{ t.nome }}</option>
+                  </select>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex flex-col gap-1">
+                    <span class="text-xs font-semibold text-base-content/70">Técnica</span>
+                    <select v-model="materia.tecnica" class="select select-sm w-full" :disabled="!editavel">
+                      <option :value="null">—</option>
+                      <option v-for="t in tecnicas" :key="t.slug" :value="t.slug">{{ t.nome }}</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="text-xs font-semibold text-base-content/70">Complementar</span>
+                    <select v-model="materia.tecnica_complementar" class="select select-sm w-full" :disabled="!editavel">
+                      <option :value="null">—</option>
+                      <option v-for="t in tecnicas" :key="t.slug" :value="t.slug">{{ t.nome }}</option>
+                    </select>
+                  </label>
+                </div>
+                <fieldset class="flex flex-col gap-1">
+                  <legend class="text-xs font-semibold text-base-content/70 mb-1">Categoria</legend>
+                  <div class="join w-full">
+                    <input v-for="c in ['A', 'B', 'C'] as const" :key="c" v-model="materia.categoria" type="radio" name="categoria" class="join-item btn btn-sm flex-1" :value="c" :aria-label="c" :disabled="!editavel || (c === 'A' && !materia.pauta_id)">
+                  </div>
+                  <span class="text-[11px] text-base-content/60">A: alvo real nomeado · B: tema real sem alvo · C: ficção</span>
+                </fieldset>
+                <label class="flex flex-col gap-1">
+                  <span class="text-xs font-semibold text-base-content/70">Alvo (regra 2)</span>
+                  <input v-model="materia.alvo_descricao" class="input input-sm w-full" placeholder="Ex.: Empresa · instituição financeira" :disabled="!editavel">
+                </label>
+                <div class="flex flex-col gap-2 text-sm">
+                  <label class="flex items-center justify-between gap-2">Alvo identificável <input v-model="materia.alvo_identificavel" type="checkbox" class="toggle toggle-sm" :disabled="!editavel"></label>
+                  <label class="flex items-center justify-between gap-2">Pessoa real identificável <input v-model="materia.pessoa_identificavel" type="checkbox" class="toggle toggle-sm" :disabled="!editavel"></label>
+                  <label class="flex items-center justify-between gap-2">Imagem gerada por IA <input v-model="materia.imagem_ia" type="checkbox" class="toggle toggle-sm" :disabled="!editavel"></label>
+                  <label class="flex items-center justify-between gap-2">Exibir anúncios <input v-model="materia.anuncios_ativos" type="checkbox" class="toggle toggle-sm" :disabled="!editavel"></label>
+                  <input v-if="!materia.anuncios_ativos" v-model="materia.motivo_sem_ads" class="input input-xs w-full" placeholder="Motivo sem anúncios (opcional)" :disabled="!editavel" aria-label="Motivo sem anúncios">
+                </div>
+              </div>
+            </details>
 
             <SugestoesIa :materia-id="id" />
 
-            <section class="rounded-box bg-base-100 border border-base-300 p-4 flex flex-col gap-2">
-              <h2 class="font-serif font-extrabold text-lg m-0">Versões</h2>
-              <ul class="text-sm flex flex-col gap-1 m-0 p-0 list-none max-h-60 overflow-y-auto">
-                <li v-for="v in versoes" :key="v.numero" class="flex justify-between gap-2">
-                  <span class="font-mono">v{{ v.numero }}</span>
-                  <span class="text-base-content/70 truncate">{{ v.autor?.nome ?? '—' }} · {{ new Date(v.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) }}</span>
-                </li>
-              </ul>
-            </section>
+            <details class="collapse collapse-arrow bg-base-100 border border-base-300">
+              <summary class="collapse-title text-sm font-bold uppercase tracking-wider">Versões <span class="font-mono font-normal normal-case text-base-content/60">({{ versoes.length }})</span></summary>
+              <div class="collapse-content">
+                <ul class="text-sm flex flex-col gap-1 m-0 p-0 list-none max-h-60 overflow-y-auto">
+                  <li v-for="v in versoes" :key="v.numero" class="flex justify-between gap-2">
+                    <span class="font-mono">v{{ v.numero }}</span>
+                    <span class="text-base-content/70 truncate">{{ v.autor?.nome ?? 'Sistema' }} · {{ new Date(v.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) }}</span>
+                  </li>
+                </ul>
+              </div>
+            </details>
           </aside>
         </div>
       </div>
