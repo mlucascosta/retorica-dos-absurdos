@@ -103,8 +103,11 @@ const NOMES_CORRECAO: Record<string, string> = { fato_de_origem: 'Fato de origem
         </div>
         <h1 class="font-serif font-extrabold text-3xl md:text-[44px] leading-[1.08] tracking-tight m-0">{{ materia.manchete }}</h1>
         <p v-if="materia.subtitulo" class="font-serif italic text-xl text-base-content/80 m-0">{{ materia.subtitulo }}</p>
+        <p v-if="materia.por_ia" class="text-sm m-0 px-3 py-2 rounded-box bg-base-200 border border-base-300">
+          <strong>{{ materia.assinatura ?? 'Assinatura de IA' }}</strong> é a assinatura da inteligência artificial da redação. Esta matéria foi escrita e publicada automaticamente, sem revisão humana prévia; a direção pode corrigi-la ou retirá-la a qualquer momento. Achou um erro? Veja <NuxtLink to="/correcoes">como pedir correção</NuxtLink>.
+        </p>
         <div class="flex items-center gap-3 flex-wrap text-sm text-base-content/75 border-y border-base-300 py-3">
-          <span>Redação · <time :datetime="materia.publicada_em">{{ dataPublicacao(materia.publicada_em, true) }}</time> · {{ minutos }} min</span>
+          <span>{{ materia.assinatura ?? 'Redação' }} · <time :datetime="materia.publicada_em">{{ dataPublicacao(materia.publicada_em, true) }}</time> · {{ minutos }} min</span>
           <ClientOnly>
             <button class="btn btn-xs btn-ghost border-base-300 ml-auto" @click="copiarLink">
               <Icon name="ion:link-outline" /> {{ copiado ? 'Link copiado' : 'Copiar link' }}
