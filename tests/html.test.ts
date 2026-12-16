@@ -59,9 +59,24 @@ describe('sanitizarHtmlEspecial', () => {
         expect(r).not.toMatch(/onload/i)
       }
     })
-    it('iframe escrito direto no HTML continua bloqueado', () => {
-      const r = sanitizarHtmlEspecial('<iframe src="https://www.youtube-nocookie.com/embed/p5xl4hTeNc0"></iframe>')
-      expect(r).toBe('')
+    it.each([
+      'https://www.youtube.com/watch?v=p5xl4hTeNc0',
+      'https://youtu.be/p5xl4hTeNc0?t=30',
+      'https://www.youtube.com/embed/p5xl4hTeNc0',
+      'https://www.youtube.com/watch?feature=share&v=p5xl4hTeNc0',
+    ])('iframe com link do YouTube (%s) vira o player seguro', (src) => {
+      const r = sanitizarHtmlEspecial(`<iframe src="${src}" onload="alert(1)" srcdoc="<script>x</script>"></iframe>`) ?? ''
+      expect(r).toContain('<iframe src="https://www.youtube-nocookie.com/embed/p5xl4hTeNc0"')
+      expect(r.match(/<iframe/g)).toHaveLength(1)
+      expect(r).not.toMatch(/onload|srcdoc|<script/)
+    })
+    it.each([
+      'https://evil.example/embed/p5xl4hTeNc0',
+      'https://www.youtube.com.evil.example/watch?v=p5xl4hTeNc0',
+      'javascript:alert(1)',
+      'http://www.youtube.com/watch?v=p5xl4hTeNc0',
+    ])('qualquer outro iframe é removido (%s)', (src) => {
+      expect(sanitizarHtmlEspecial(`<iframe src="${src}"></iframe>`)).toBe('')
     })
     it('marcador escrito como texto não vira iframe', () => {
       const r = sanitizarHtmlEspecial('<p>&lt;div data-youtube="p5xl4hTeNc0"&gt;</p>') ?? ''

@@ -8,6 +8,12 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.4.1] — 2026-12-16 · Iframe do YouTube no HTML
+
+### Alterado
+
+- O HTML especial aceita `<iframe src="…">` com link do YouTube (watch, youtu.be, embed, shorts), convertido no player seguro do servidor. Iframes de qualquer outro endereço continuam removidos.
+
 ## [0.4.0] — 2026-12-16 · Dispensa de revisor e publicação agendada
 
 ### Adicionado
