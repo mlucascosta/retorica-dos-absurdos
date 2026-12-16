@@ -9,6 +9,8 @@ import sanitizeHtml from 'sanitize-html'
  * O iframe é montado aqui, por este código, depois da limpeza, em youtube-nocookie.com e com sandbox.
  * Um <iframe> com link do YouTube vira esse mesmo marcador; qualquer outro iframe é removido.
  */
+// Imagens: só arquivos do Wikimedia Commons (licença livre, crédito na legenda). Nada de imagem de outro domínio.
+const URL_IMAGEM = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/[A-Za-z0-9%._,()'-]+(?:\/\d{2,4}px-[A-Za-z0-9%._,()'-]+)?$/
 const ID_YOUTUBE = /^[A-Za-z0-9_-]{11}$/
 // Aceita também <iframe src="…"> com link do YouTube (watch, youtu.be, embed, shorts): vira o marcador acima.
 const URL_YOUTUBE = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^"<>]*)?$/
@@ -38,7 +40,7 @@ export function sanitizarHtmlEspecial(html: string | null | undefined): string |
     allowedTags: [
       'section', 'article', 'header', 'footer', 'aside', 'figure', 'figcaption', 'div', 'span', 'p', 'br', 'hr',
       'h2', 'h3', 'h4', 'blockquote', 'cite', 'q', 'strong', 'b', 'em', 'i', 's', 'small', 'sup', 'sub', 'mark', 'abbr', 'time',
-      'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'a', 'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'code', 'pre',
+      'img', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'a', 'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'code', 'pre',
     ],
     allowedAttributes: {
       '*': ['style', 'id', 'class', 'aria-label', 'aria-labelledby', 'role', 'lang'],
@@ -49,12 +51,20 @@ export function sanitizarHtmlEspecial(html: string | null | undefined): string |
       'abbr': ['title'],
       'ol': ['start'],
       'div': ['data-youtube'],
+      'img': ['src', 'alt', 'width', 'height', 'loading', 'decoding'],
     },
     allowedSchemes: ['https', 'mailto'],
     allowedSchemesAppliedToAttributes: ['href'],
     allowProtocolRelative: false,
     allowedStyles: { '*': Object.fromEntries(PROPRIEDADES.map(p => [p, CSS_VALOR])) },
+    exclusiveFilter: frame => frame.tag === 'img' && !frame.attribs.src,
     transformTags: {
+      img: (tag, attribs): { tagName: string, attribs: Record<string, string> } => {
+        if (!URL_IMAGEM.test(attribs.src ?? '')) return { tagName: 'img', attribs: {} }
+        const { alt = '', width, height } = attribs
+        const src = attribs.src as string
+        return { tagName: 'img', attribs: { src, alt, ...(width ? { width } : {}), ...(height ? { height } : {}), loading: 'lazy', decoding: 'async' } }
+      },
       iframe: (tag, attribs): { tagName: string, attribs: Record<string, string> } => {
         const id = URL_YOUTUBE.exec(attribs.src ?? '')?.[1]
         return id ? { tagName: 'div', attribs: { 'data-youtube': id } } : { tagName: 'iframe', attribs: {} }

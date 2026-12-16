@@ -99,7 +99,7 @@ export default defineNuxtConfig({
         'default-src': ["'self'"],
         'base-uri': ["'none'"],
         'font-src': ["'self'"],
-        'img-src': ["'self'", 'data:', 'blob:', ...supabaseOrigens.slice(0, 1)],
+        'img-src': ["'self'", 'data:', 'blob:', ...supabaseOrigens.slice(0, 1), 'https://upload.wikimedia.org'],
         'style-src': ["'self'", "'unsafe-inline'"],
         'script-src': ["'self'", "'strict-dynamic'", "'nonce-{{nonce}}'", "'wasm-unsafe-eval'"],
         'connect-src': ["'self'", ...supabaseOrigens],

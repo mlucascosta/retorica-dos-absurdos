@@ -35,6 +35,7 @@ const { canais } = useAppConfig()
           traçar perfil. Base legal: legítimo interesse (art. 7º, IX) na segurança e no funcionamento do serviço.
         </li>
         <li><strong>Fontes e ícones:</strong> servidos pelo próprio site. Seu navegador não fala com o Google ou outro terceiro para desenhar uma letra.</li>
+        <li><strong>Fotos e vídeos de terceiros:</strong> algumas matérias mostram fotos do Wikimedia Commons (upload.wikimedia.org) e vídeos do YouTube no modo de privacidade reforçada (youtube-nocookie.com). Ao abrir essas matérias, seu navegador baixa a foto ou o player desses serviços, que recebem seu endereço IP. O YouTube só grava dados de uso se você der play. Nenhum outro domínio pode carregar imagem ou vídeo no site.</li>
         <li><strong>Links externos:</strong> as fontes das matérias abrem sites de terceiros, com políticas próprias. Esses links saem sem informar de onde você veio.</li>
       </ul>
 
