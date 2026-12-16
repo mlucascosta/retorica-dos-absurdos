@@ -14,7 +14,7 @@ Não estão aqui, nem nunca estarão: pautas, rascunhos, alvos em estudo, peças
 
 ## Stack
 
-- [Nuxt 4](https://nuxt.com) na [Vercel](https://vercel.com)
+- [Nuxt 4](https://nuxt.com) na [Vercel](https://vercel.com), Tailwind CSS 4 + daisyUI 5 (tema em `app/assets/css/theme.css`)
 - Node.js 26 LTS (`engines.node: 26.x`; `.nvmrc` para desenvolvimento local)
 - [Supabase](https://supabase.com) (Postgres com RLS, Auth, Storage) a partir do M1
 
@@ -46,6 +46,8 @@ npm run build
 | `release/vX.Y.Z` | fechamento de versão, sai de `develop`, entra em `main` e `develop` | preview protegido |
 | `hotfix/vX.Y.Z` | correção urgente, sai de `main`, entra em `main` e `develop` | preview protegido |
 
+Toda mudança relevante entra em [`CHANGELOG.md`](CHANGELOG.md), na seção [Não lançado]; o `release/*` move essas linhas para a versão nova.
+
 Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `docs:`, `chore:`).
 
 ## Segurança
@@ -53,3 +55,9 @@ Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/
 - Nenhum segredo entra no repositório. `.env.example` tem só os nomes das variáveis.
 - O site não usa a chave `service_role` do Supabase. O acesso é controlado por RLS no banco.
 - Vulnerabilidades: veja [SECURITY.md](SECURITY.md). Não abra issue pública para isso.
+
+## Licença
+
+O código deste repositório está sob a [licença MIT](LICENSE).
+
+Os textos (matérias, diário de construção, páginas institucionais), o nome e a marca Retórica dos Absurdos não estão cobertos pela MIT: todos os direitos reservados.
