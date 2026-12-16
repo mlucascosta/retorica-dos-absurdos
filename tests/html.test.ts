@@ -92,6 +92,7 @@ describe('sanitizarHtmlEspecial', () => {
       expect(r).toContain(`src="${ok}"`)
       expect(r).toContain('loading="lazy"')
       expect(r).not.toContain('onerror')
+      expect(r).toContain('style="width:100%"')
       expect(sanitizarHtmlEspecial(`<img src="${thumb}" alt="x">`)).toContain(thumb)
     })
     it.each([

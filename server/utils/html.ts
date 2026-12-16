@@ -61,9 +61,9 @@ export function sanitizarHtmlEspecial(html: string | null | undefined): string |
     transformTags: {
       img: (tag, attribs): { tagName: string, attribs: Record<string, string> } => {
         if (!URL_IMAGEM.test(attribs.src ?? '')) return { tagName: 'img', attribs: {} }
-        const { alt = '', width, height } = attribs
+        const { alt = '', width, height, style } = attribs
         const src = attribs.src as string
-        return { tagName: 'img', attribs: { src, alt, ...(width ? { width } : {}), ...(height ? { height } : {}), loading: 'lazy', decoding: 'async' } }
+        return { tagName: 'img', attribs: { src, alt, ...(width ? { width } : {}), ...(height ? { height } : {}), ...(style ? { style } : {}), loading: 'lazy', decoding: 'async' } }
       },
       iframe: (tag, attribs): { tagName: string, attribs: Record<string, string> } => {
         const id = URL_YOUTUBE.exec(attribs.src ?? '')?.[1]
