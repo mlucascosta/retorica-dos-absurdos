@@ -8,6 +8,12 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.6.1] — 2026-12-16 · Largura das imagens
+
+### Corrigido
+
+- O filtro descartava o `style` das imagens, que podiam passar da largura da coluna no celular. Agora o estilo é mantido, e o CSS limita imagem e vídeo a 100% da coluna.
+
 ## [0.6.0] — 2026-12-16 · Editor de matérias
 
 ### Adicionado

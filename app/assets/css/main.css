@@ -113,6 +113,11 @@
   overflow-x: auto;
   max-width: 100%;
 }
+.materia-especial img,
+.materia-especial iframe {
+  max-width: 100%;
+  height: auto;
+}
 .materia-especial a {
   color: var(--color-link, inherit);
 }
