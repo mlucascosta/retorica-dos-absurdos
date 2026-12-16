@@ -437,6 +437,7 @@ export type Database = {
           mov_realidade: string | null
           pauta_id: number | null
           pessoa_identificavel: boolean
+          ponto_de_partida: string | null
           publicada_em: string | null
           slug: string
           status: Database["public"]["Enums"]["status_materia"]
@@ -468,6 +469,7 @@ export type Database = {
           mov_realidade?: string | null
           pauta_id?: number | null
           pessoa_identificavel?: boolean
+          ponto_de_partida?: string | null
           publicada_em?: string | null
           slug: string
           status?: Database["public"]["Enums"]["status_materia"]
@@ -498,6 +500,7 @@ export type Database = {
           mov_realidade?: string | null
           pauta_id?: number | null
           pessoa_identificavel?: boolean
+          ponto_de_partida?: string | null
           publicada_em?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["status_materia"]
@@ -1135,6 +1138,15 @@ export type Database = {
       }
       fechar_transicao: { Args: Record<PropertyKey, never>; Returns: undefined }
       fonte_arquivada: { Args: { p_fonte_id: number }; Returns: boolean }
+      fontes_publicas: {
+        Args: { p_materia_id: number }
+        Returns: {
+          coletado_em: string
+          nome: string
+          url: string
+          wayback_url: string
+        }[]
+      }
       hash_log: {
         Args: {
           p_acao: string
@@ -1183,6 +1195,7 @@ export type Database = {
         }
         Returns: number
       }
+      retirada_publica: { Args: { p_slug: string }; Returns: string }
       retirar_materia: {
         Args: { p_materia_id: number; p_motivo: string }
         Returns: undefined

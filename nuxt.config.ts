@@ -19,6 +19,8 @@ export default defineNuxtConfig({
     public: {
       supabaseUrl: '',
       supabaseKey: '',
+      // Endereço canônico do site (sitemap, feed, Open Graph). NUXT_PUBLIC_SITE_URL troca no domínio próprio.
+      siteUrl: 'https://retorica-dos-absurdos.vercel.app',
     },
   },
 
@@ -52,7 +54,7 @@ export default defineNuxtConfig({
     serverBundle: 'local',
     // Ícones com nome dinâmico não são achados pela varredura; ficam listados aqui.
     clientBundle: { scan: true, includeCustomCollections: true, icons: [
-      'ion:menu-outline', 'ion:close-outline',
+      'ion:menu-outline', 'ion:close-outline', 'ion:link-outline',
       // Menu do painel
       'ion:grid-outline', 'ion:file-tray-stacked-outline', 'ion:newspaper-outline', 'ion:git-branch-outline',
       'ion:sparkles-outline', 'ion:list-outline', 'ion:pricetags-outline', 'ion:people-outline', 'ion:settings-outline',
@@ -61,6 +63,16 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    // Páginas com matérias: geradas sob demanda e guardadas em cache por 60 s (ISR).
+    // Uma matéria publicada no painel aparece no site em até 1 minuto.
+    '/': { isr: 60, prerender: false },
+    '/m/**': { isr: 60, prerender: false },
+    '/t/**': { isr: 60, prerender: false },
+    '/f/**': { isr: 60, prerender: false },
+    '/correcoes': { isr: 300, prerender: false },
+    '/sitemap.xml': { isr: 3600, prerender: false },
+    '/feed.xml': { isr: 600, prerender: false },
+    '/api/publico/**': { isr: 60 },
     // Área administrativa (M2): sem SSR, sem indexação.
     '/admin/**': {
       ssr: false,
@@ -74,7 +86,7 @@ export default defineNuxtConfig({
     vercel: { functions: { regions: ['gru1'] } },
     prerender: {
       crawlLinks: true,
-      routes: ['/'],
+      routes: ['/sobre', '/politica-editorial', '/aviso-de-satira', '/privacidade', '/diario'],
       failOnError: true,
     },
   },

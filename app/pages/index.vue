@@ -5,6 +5,10 @@ useSeoMeta({
   description: lema,
 })
 
+const { data: materias } = await useFetch('/api/publico/materias', { key: 'home-materias', query: { limite: 7 }, default: () => [] })
+const destaque = computed(() => materias.value?.[0] ?? null)
+const recentes = computed(() => materias.value?.slice(1) ?? [])
+
 const { data: posts } = await useAsyncData('diario-home', () =>
   queryCollection('diario').order('data', 'DESC').limit(3).all(),
 )
@@ -12,7 +16,26 @@ const { data: posts } = await useAsyncData('diario-home', () =>
 
 <template>
   <div class="flex flex-col gap-14">
-    <section class="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-stretch">
+    <section v-if="destaque" class="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-stretch" aria-label="Destaque">
+      <CartaoMateria :materia="destaque" destaque />
+      <aside class="rounded-box bg-neutral text-neutral-content p-6 md:p-8 flex flex-col gap-3">
+        <RotuloSecao><span class="text-neutral-content/80">Formato 8</span></RotuloSecao>
+        <h2 class="font-serif font-extrabold text-2xl m-0">A realidade supera a sátira</h2>
+        <p class="m-0 text-neutral-content/85 leading-relaxed">
+          Fatos reais, documentados e arquivados, publicados sem nenhuma alteração. Nenhuma piada foi necessária.
+        </p>
+        <NuxtLink to="/f/a-realidade-supera-a-satira" class="text-neutral-content font-semibold mt-auto">Ver a seção</NuxtLink>
+      </aside>
+    </section>
+
+    <section v-if="recentes.length" class="flex flex-col gap-5" aria-labelledby="titulo-recentes">
+      <h2 id="titulo-recentes" class="font-serif font-extrabold text-2xl m-0">Mais recentes</h2>
+      <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 m-0 p-0 list-none">
+        <li v-for="m in recentes" :key="m.slug"><CartaoMateria :materia="m" /></li>
+      </ul>
+    </section>
+
+    <section v-if="!destaque" class="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-stretch">
       <article class="rounded-box border border-base-300 p-6 md:p-10 flex flex-col gap-4 justify-center bg-base-100">
         <div class="flex items-center gap-2 flex-wrap">
           <SeloSatira />

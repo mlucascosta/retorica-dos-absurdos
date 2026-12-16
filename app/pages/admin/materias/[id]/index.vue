@@ -7,7 +7,7 @@ type Materia = Database['public']['Tables']['materias']['Row']
 const CAMPOS_EDITAVEIS = [
   'slug', 'manchete', 'subtitulo', 'mov_realidade', 'mov_contradicao', 'mov_extrapolacao', 'mov_escalada', 'mov_arremate',
   'corpo', 'formato', 'tecnica', 'tecnica_complementar', 'territorio', 'categoria', 'alvo_descricao', 'alvo_identificavel',
-  'pessoa_identificavel', 'imagem_ia', 'anuncios_ativos', 'motivo_sem_ads',
+  'pessoa_identificavel', 'imagem_ia', 'anuncios_ativos', 'motivo_sem_ads', 'ponto_de_partida',
 ] as const
 
 const route = useRoute()
@@ -178,6 +178,12 @@ async function avaliar() {
               </div>
               <textarea v-model="materia.corpo" class="textarea w-full font-serif text-[17px] leading-relaxed" rows="18" :disabled="!editavel" aria-label="Texto final" />
               <span class="text-xs text-base-content/70">Parágrafos separados por linha em branco. Sugestões da IA entram como comentário ao lado, nunca direto aqui.</span>
+            </section>
+
+            <section v-if="materia.categoria === 'A'" class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-2">
+              <h2 class="font-serif font-extrabold text-xl m-0">Ponto de partida real</h2>
+              <textarea v-model="materia.ponto_de_partida" class="textarea w-full" rows="3" maxlength="1500" :disabled="!editavel" aria-label="Ponto de partida real" placeholder="O que é fato: … O que é sátira: …" />
+              <span class="text-xs text-base-content/70">Aparece no fim da matéria, com as fontes confirmadas da pauta. O leitor precisa saber o que é real.</span>
             </section>
           </div>
 

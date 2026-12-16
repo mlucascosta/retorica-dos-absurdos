@@ -14,7 +14,16 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 - Acesso por convite sem `service_role`: o perfil nasce do convite no primeiro login; conta sem convite não acessa nada (ADR 0005).
 - Passo 8: `avaliar_materia` registra a avaliação depois da publicação.
 - Papel `assistente_ia` e fila de **sugestões da IA** para o Grok: lê o que está em produção, grava só sugestões; a redação aceita ou recusa, com log (ADR 0005).
-- Testes de banco para convites, papéis, configuração, painel e sugestões (79 testes no total).
+- **M3 — Site público com as matérias:** página da matéria (`/m/[slug]`) com selo, tarja do formato, categoria, ponto de partida real e fontes confirmadas (Categoria A), aviso de sátira e correções; destaque e mais recentes na home; listagens por território e formato; registro público de correções; `sitemap.xml` e `feed.xml`. Marcação `SatiricalArticle` (schema.org) para buscadores identificarem a sátira.
+- Páginas com matérias em ISR de 60 s: o que for publicado no painel aparece no site em até 1 minuto, sem novo deploy.
+- Matéria retirada mantém o endereço e responde 410, informando só a data (política de correções).
+- Campo "ponto de partida real" no editor (Categoria A): o que é fato e o que é sátira.
+- Testes de banco para convites, papéis, configuração, painel, sugestões e leitura pública (90 testes no total).
+
+### Alterado
+
+- Matéria avaliada (passo 8) continua visível no site; antes só a publicada aparecia.
+- O leitor anônimo não vê mais quem da redação registrou uma correção.
 
 ## [0.1.0] — 2026-12-16 · M0 Fundação + M1 Dados
 
