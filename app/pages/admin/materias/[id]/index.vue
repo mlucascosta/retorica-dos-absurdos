@@ -172,22 +172,21 @@ async function avaliar() {
               </label>
             </section>
 
-            <section class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-2">
-              <div class="flex items-baseline justify-between">
-                <h2 class="font-serif font-extrabold text-xl m-0">Texto final</h2>
-                <span class="font-mono text-xs text-base-content/70">{{ palavras }} palavras</span>
+            <section class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-3">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="font-serif font-extrabold text-xl m-0">Texto da matéria</h2>
+                <div class="flex items-center gap-4">
+                  <label class="flex items-center gap-2 text-sm"><input v-model="materia.especial" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Reportagem especial (página larga)</label>
+                  <span class="font-mono text-xs text-base-content/70">{{ palavras }} palavras</span>
+                </div>
               </div>
-              <textarea v-model="materia.corpo" class="textarea w-full font-serif text-[17px] leading-relaxed" rows="18" :disabled="!editavel" aria-label="Texto final" />
-              <span class="text-xs text-base-content/70">Parágrafos separados por linha em branco. Sugestões da IA entram como comentário ao lado, nunca direto aqui.</span>
-            </section>
-
-            <section class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-2">
-              <div class="flex items-baseline justify-between gap-2">
-                <h2 class="font-serif font-extrabold text-xl m-0">Corpo em HTML (modo especial)</h2>
-                <label class="flex items-center gap-2 text-sm"><input v-model="materia.especial" type="checkbox" class="checkbox checkbox-sm" :disabled="!editavel"> Reportagem especial</label>
-              </div>
-              <textarea v-model="materia.corpo_html" class="textarea w-full font-mono text-xs" rows="10" :disabled="!editavel" aria-label="Corpo em HTML" placeholder="<section style=&quot;…&quot;>…</section>" />
-              <span class="text-xs text-base-content/70">Opcional. Quando preenchido, substitui o texto final no site. Aceita CSS inline; scripts, iframes e formulários são removidos antes de chegar ao leitor. O texto final continua obrigatório para revisão.</span>
+              <ClientOnly>
+                <EditorMateria v-model="materia.corpo_html" :editavel="editavel" :texto-inicial="materia.corpo" @texto="materia.corpo = $event" />
+                <template #fallback>
+                  <AdminCarregando :carregando="true" />
+                </template>
+              </ClientOnly>
+              <span class="text-xs text-base-content/70">O que você vê na Prévia é o que vai ao ar. O texto corrido usado na revisão e na contagem de palavras é gerado daqui. Sugestões da IA entram como comentário ao lado, nunca direto no texto.</span>
             </section>
 
             <section v-if="materia.categoria === 'A'" class="rounded-box bg-base-100 border border-base-300 p-5 flex flex-col gap-2">
