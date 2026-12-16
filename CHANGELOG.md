@@ -10,6 +10,28 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ### Adicionado
 
+- **M2 — Painel da redação** (`/admin`): login por link mágico, painel com estoque, cadência e diversidade, banco de pautas, ficha de pauta com fontes e arquivamento triplo (captura com SHA-256 em bucket privado, backup e Wayback), editor de matéria com os cinco movimentos e versões, controle editorial com as quatro verificações, matriz de risco, revisor externo e aprovação, fluxo dos 8 passos, log editorial com verificação da cadeia de hash e exportação CSV, usuários e convites, taxonomias e configurações.
+- Acesso por convite sem `service_role`: o perfil nasce do convite no primeiro login; conta sem convite não acessa nada (ADR 0005).
+- Passo 8: `avaliar_materia` registra a avaliação depois da publicação.
+- Papel `assistente_ia` e fila de **sugestões da IA** para o Grok: lê o que está em produção, grava só sugestões; a redação aceita ou recusa, com log (ADR 0005).
+- **M3 — Site público com as matérias:** página da matéria (`/m/[slug]`) com selo, tarja do formato, categoria, ponto de partida real e fontes confirmadas (Categoria A), aviso de sátira e correções; destaque e mais recentes na home; listagens por território e formato; registro público de correções; `sitemap.xml` e `feed.xml`. Marcação `SatiricalArticle` (schema.org) para buscadores identificarem a sátira.
+- Páginas com matérias em ISR de 60 s: o que for publicado no painel aparece no site em até 1 minuto, sem novo deploy.
+- Matéria retirada mantém o endereço e responde 410, informando só a data (política de correções).
+- Campo "ponto de partida real" no editor (Categoria A): o que é fato e o que é sátira.
+- Testes de banco para convites, papéis, configuração, painel, sugestões e leitura pública (90 testes no total).
+
+### Alterado
+
+- Matéria avaliada (passo 8) continua visível no site; antes só a publicada aparecia.
+- O leitor anônimo não vê mais quem da redação registrou uma correção.
+
+## [0.1.0] — 2026-12-16 · M0 Fundação + M1 Dados
+
+Primeira versão em produção. Junta o M0 (PR #1) e o M1 (PRs #2 e #4).
+
+### Adicionado
+
+- Licença MIT para o código. Textos, marca e conteúdo editorial: todos os direitos reservados.
 - **M1 — Banco de dados.** Modelo do design (pautas, fontes com arquivamento triplo, matérias, versões, verificações, matriz de risco, revisor externo, aprovações, correções, registro de alvos, ocorrências, notificações jurídicas, log editorial).
 - Regras do manual no próprio banco: o status de uma matéria só muda por funções que exigem as quatro verificações, a matriz de risco, a assinatura do revisor externo (Categoria A com alvo identificável) e a fonte com arquivamento triplo. Nem o dono do banco consegue pular isso.
 - Verificações, assinatura e aprovação valem para uma versão da matéria. Uma edição depois da aprovação devolve a matéria para rascunho.
@@ -19,13 +41,6 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 - 36 testes de banco com PGlite (Postgres em WebAssembly), rodando no CI sem Docker.
 - Projeto Supabase de homologação com as migrações aplicadas e os advisors conferidos.
 - ADR 0004 (regras no banco) e este changelog.
-
-## [0.1.0] — M0 · Fundação
-
-Em `develop` desde o PR #1. Vai para produção pelo PR #3 (`develop` → `main`), depois da ligação da Vercel com o GitHub.
-
-### Adicionado
-
 - Site em Nuxt 4 com Node.js 26 LTS na Vercel, funções em São Paulo (`gru1`).
 - Contrato visual do Claude Design: tema daisyUI "retorica", barra superior com o selo SÁTIRA, wordmark, menu, rodapé, tarjas de formato, espaço de anúncio (desligado) e a página 404 "Ofício nº 404".
 - Páginas exigidas pelo manual antes de qualquer matéria: manifesto e as doze regras, política editorial, política de correções, identificação de sátira, privacidade, territórios e formatos.
@@ -35,9 +50,14 @@ Em `develop` desde o PR #1. Vai para produção pelo PR #3 (`develop` → `main`
 - Teste automático do contraste do tema (WCAG 2.2 AA).
 - ADRs 0001 a 0003.
 
+### Segurança
+
+- Dependências atualizadas antes do release (vite, ws, cross-spawn e outras com alertas altos e críticos publicados depois de 5/nov).
+- `tar` forçado para 8.x dentro do `@mapbox/node-pre-gyp` (ferramenta de build da Vercel), via `overrides` no `package.json`.
+
 ### Alterado em relação ao design
 
 - Cor do selo SÁTIRA e dos botões de `#ff385c` para `#e31c5f`, e texto escuro sobre secondary, accent e info, por contraste (ADR 0002).
 
 [Não lançado]: https://github.com/mlucascosta/retorica-dos-absurdos/compare/main...develop
-[0.1.0]: https://github.com/mlucascosta/retorica-dos-absurdos/pull/1
+[0.1.0]: https://github.com/mlucascosta/retorica-dos-absurdos/releases/tag/v0.1.0

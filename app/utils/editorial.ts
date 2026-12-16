@@ -156,3 +156,24 @@ export function territorioPorSlug(slug: string) {
 export function formatoPorSlug(slug: string) {
   return formatos.find(f => f.slug === slug)
 }
+
+/** Data de publicação no fuso de Brasília, como nas matérias do design ("30 out 2026, 09h12"). */
+export function dataPublicacao(iso: string, comHora = false): string {
+  const d = new Date(iso)
+  const data = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(d).replace(/\./g, '').replace(/ de /g, ' ')
+  if (!comHora) return data
+  const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(d).replace(':', 'h')
+  return `${data}, ${hora}`
+}
+
+/** Minutos de leitura a 200 palavras por minuto, mínimo 1. */
+export function minutosDeLeitura(texto: string | null | undefined): number {
+  const palavras = (texto ?? '').trim().split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(palavras / 200))
+}
+
+export const ROTULO_CATEGORIA = {
+  A: 'CAT. A · PARTE DE FATO REAL',
+  B: 'CAT. B · FICÇÃO SATÍRICA',
+  C: 'CAT. C · OBSERVAÇÃO',
+} as const
