@@ -118,6 +118,11 @@ const NOMES_CORRECAO: Record<string, string> = { fato_de_origem: 'Fato de origem
         <p v-for="(p, i) in paragrafos" :key="i">{{ p }}</p>
       </div>
 
+      <section v-if="data?.linhaDoTempo.length" class="flex flex-col gap-4" aria-labelledby="titulo-linha-do-tempo">
+        <h2 id="titulo-linha-do-tempo" class="font-serif font-extrabold text-xl m-0">Linha do tempo</h2>
+        <LinhaDoTempo :marcos="data.linhaDoTempo" />
+      </section>
+
       <section v-if="materia.categoria === 'A' && (materia.ponto_de_partida || data?.fontes.length)" class="rounded-box bg-base-200 p-5 flex flex-col gap-3" aria-labelledby="titulo-ponto-de-partida">
         <h2 id="titulo-ponto-de-partida" class="font-serif font-extrabold text-xl m-0">Ponto de partida real</h2>
         <p v-if="materia.ponto_de_partida" class="m-0 text-base-content/85">{{ materia.ponto_de_partida }}</p>

@@ -177,3 +177,13 @@ export const ROTULO_CATEGORIA = {
   B: 'CAT. B · FICÇÃO SATÍRICA',
   C: 'CAT. C · OBSERVAÇÃO',
 } as const
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+/** Data de um marco da linha do tempo ("2026-12-16"), na precisão que a redação garante. Sem fuso: é uma data, não um instante. */
+export function dataDoMarco(data: string, precisao: 'dia' | 'mes' | 'ano' = 'dia'): string {
+  const [a, m, d] = data.split('-').map(Number)
+  if (precisao === 'ano') return String(a)
+  const mes = MESES.at((m ?? 1) - 1)
+  return precisao === 'mes' ? `${mes} ${a}` : `${d} ${mes} ${a}`
+}
