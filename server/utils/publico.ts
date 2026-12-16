@@ -74,6 +74,7 @@ export interface MateriaPublica {
   fontes: FontePublica[]
   correcoes: CorrecaoPublica[]
   linhaDoTempo: MarcoPublico[]
+  dispensa: { justificativa: string, em: string } | null
   retiradaEm: string | null
 }
 
@@ -84,16 +85,17 @@ export async function buscarMateria(event: H3Event | undefined, slug: string): P
   const materia = bruta ? { ...bruta, corpo_html: sanitizarHtmlEspecial(bruta.corpo_html) } : undefined
   if (!materia) {
     const retiradaEm = await rest<string | null>(event, 'rpc/retirada_publica', {}, { method: 'POST', body: { p_slug: slug } })
-    return retiradaEm ? { materia: null, fontes: [], correcoes: [], linhaDoTempo: [], retiradaEm } : null
+    return retiradaEm ? { materia: null, fontes: [], correcoes: [], linhaDoTempo: [], dispensa: null, retiradaEm } : null
   }
-  const [fontes, correcoes, linhaDoTempo] = await Promise.all([
+  const [fontes, correcoes, linhaDoTempo, dispensas] = await Promise.all([
     materia.categoria === 'A'
       ? rest<FontePublica[]>(event, 'rpc/fontes_publicas', {}, { method: 'POST', body: { p_materia_id: materia.id } })
       : Promise.resolve([] as FontePublica[]),
     rest<CorrecaoPublica[]>(event, 'correcoes', { select: 'id,materia_id,tipo,antes,depois,nota_publica,publicada_em', materia_id: `eq.${materia.id}`, publica: 'eq.true', order: 'publicada_em.desc' }),
     rest<MarcoPublico[]>(event, 'linha_do_tempo', { select: COLUNAS_MARCO, materia_id: `eq.${materia.id}`, order: 'data.asc,id.asc' }),
+    rest<{ justificativa: string, em: string }[]>(event, 'rpc/dispensa_publica', {}, { method: 'POST', body: { p_materia_id: materia.id } }),
   ])
-  return { materia, fontes: fontes ?? [], correcoes: correcoes ?? [], linhaDoTempo: linhaDoTempo ?? [], retiradaEm: null }
+  return { materia, fontes: fontes ?? [], correcoes: correcoes ?? [], linhaDoTempo: linhaDoTempo ?? [], dispensa: dispensas?.[0] ?? null, retiradaEm: null }
 }
 
 export async function listarCorrecoes(event: H3Event | undefined) {
