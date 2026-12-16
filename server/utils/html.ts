@@ -7,9 +7,11 @@ import sanitizeHtml from 'sanitize-html'
  *
  * Vídeo do YouTube: a redação escreve só o marcador `<div data-youtube="ID"></div>` (ID de 11 caracteres).
  * O iframe é montado aqui, por este código, depois da limpeza, em youtube-nocookie.com e com sandbox.
- * Nenhum iframe vindo do banco passa.
+ * Um <iframe> com link do YouTube vira esse mesmo marcador; qualquer outro iframe é removido.
  */
 const ID_YOUTUBE = /^[A-Za-z0-9_-]{11}$/
+// Aceita também <iframe src="…"> com link do YouTube (watch, youtu.be, embed, shorts): vira o marcador acima.
+const URL_YOUTUBE = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^"<>]*)?$/
 
 function iframeYoutube(id: string): string {
   return '<div class="video-youtube" style="position:relative;width:100%;aspect-ratio:16/9;margin:0 0 12px 0;border-radius:12px;overflow:hidden;background:#000">'
@@ -53,6 +55,10 @@ export function sanitizarHtmlEspecial(html: string | null | undefined): string |
     allowProtocolRelative: false,
     allowedStyles: { '*': Object.fromEntries(PROPRIEDADES.map(p => [p, CSS_VALOR])) },
     transformTags: {
+      iframe: (tag, attribs) => {
+        const id = URL_YOUTUBE.exec(attribs.src ?? '')?.[1]
+        return id ? { tagName: 'div', attribs: { 'data-youtube': id } } : { tagName: 'iframe', attribs: {} }
+      },
       // O marcador de vídeo fica só com o ID validado; qualquer outro atributo é descartado.
       div: (tag, attribs) => {
         if (attribs['data-youtube'] === undefined) return { tagName: 'div', attribs }
