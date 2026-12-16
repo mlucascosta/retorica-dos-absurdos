@@ -20,6 +20,7 @@ const perdas = ref<string[]>([])
 const previa = ref('')
 const carregandoPrevia = ref(false)
 const markdownAberto = ref(false)
+const focado = ref(false)
 const markdown = ref('')
 const arquivoMd = ref<HTMLInputElement | null>(null)
 
@@ -27,6 +28,8 @@ const editor = useEditor({
   extensions: extensoesDoEditor(),
   editable: props.editavel,
   content: '',
+  onFocus: () => { focado.value = true },
+  onBlur: () => { focado.value = false },
   editorProps: { attributes: { 'class': 'materia-especial editor-materia', 'aria-label': 'Texto da matéria' } },
   onUpdate: ({ editor: e }) => {
     if (perdas.value.length) return
@@ -141,23 +144,34 @@ async function importarArquivo(ev: Event) {
   if (arquivoMd.value) arquivoMd.value.value = ''
 }
 
-const ativo = (nome: string, attrs?: Record<string, unknown>) => !!editor.value?.isActive(nome, attrs)
-const botoes = computed(() => [
-  { rotulo: 'P', titulo: 'Parágrafo', acao: () => cmd().setParagraph().run(), on: ativo('paragraph') },
-  { rotulo: 'H2', titulo: 'Título de seção', acao: () => cmd().toggleHeading({ level: 2 }).run(), on: ativo('heading', { level: 2 }) },
-  { rotulo: 'H3', titulo: 'Subtítulo', acao: () => cmd().toggleHeading({ level: 3 }).run(), on: ativo('heading', { level: 3 }) },
-  { rotulo: 'B', titulo: 'Negrito', acao: () => cmd().toggleBold().run(), on: ativo('bold'), classe: 'font-bold' },
-  { rotulo: 'I', titulo: 'Itálico', acao: () => cmd().toggleItalic().run(), on: ativo('italic'), classe: 'italic' },
-  { rotulo: '“ ”', titulo: 'Citação', acao: () => cmd().toggleBlockquote().run(), on: ativo('blockquote') },
-  { rotulo: '•', titulo: 'Lista', acao: () => cmd().toggleBulletList().run(), on: ativo('bulletList') },
-  { rotulo: '1.', titulo: 'Lista numerada', acao: () => cmd().toggleOrderedList().run(), on: ativo('orderedList') },
-  { rotulo: 'Link', titulo: 'Link', acao: link, on: ativo('link') },
-  { rotulo: 'Imagem', titulo: 'Imagem com legenda', acao: imagem, on: false },
-  { rotulo: 'Vídeo', titulo: 'Vídeo do YouTube', acao: video, on: false },
-  { rotulo: 'Tabela', titulo: 'Tabela 3×3', acao: tabela, on: false },
-  { rotulo: '—', titulo: 'Separador', acao: () => cmd().setHorizontalRule().run(), on: false },
-  { rotulo: '↶', titulo: 'Desfazer', acao: () => cmd().undo().run(), on: false },
-  { rotulo: '↷', titulo: 'Refazer', acao: () => cmd().redo().run(), on: false },
+const ativo = (nome: string, attrs?: Record<string, unknown>) => focado.value && !!editor.value?.isActive(nome, attrs)
+interface Botao { titulo: string, acao: () => unknown, on: boolean, icone?: string, rotulo?: string, classe?: string }
+const grupos = computed<Botao[][]>(() => [
+  [
+    { rotulo: 'Texto', titulo: 'Parágrafo', acao: () => cmd().setParagraph().run(), on: ativo('paragraph') },
+    { rotulo: 'H2', titulo: 'Título de seção', acao: () => cmd().toggleHeading({ level: 2 }).run(), on: ativo('heading', { level: 2 }), classe: 'font-serif font-extrabold' },
+    { rotulo: 'H3', titulo: 'Subtítulo', acao: () => cmd().toggleHeading({ level: 3 }).run(), on: ativo('heading', { level: 3 }), classe: 'font-serif font-bold' },
+  ],
+  [
+    { rotulo: 'B', titulo: 'Negrito', acao: () => cmd().toggleBold().run(), on: ativo('bold'), classe: 'font-black' },
+    { rotulo: 'I', titulo: 'Itálico', acao: () => cmd().toggleItalic().run(), on: ativo('italic'), classe: 'italic font-serif' },
+    { icone: 'ion:link-outline', titulo: 'Link', acao: link, on: ativo('link') },
+  ],
+  [
+    { icone: 'ion:chatbox-ellipses-outline', titulo: 'Citação', acao: () => cmd().toggleBlockquote().run(), on: ativo('blockquote') },
+    { icone: 'ion:list-outline', titulo: 'Lista', acao: () => cmd().toggleBulletList().run(), on: ativo('bulletList') },
+    { rotulo: '1.', titulo: 'Lista numerada', acao: () => cmd().toggleOrderedList().run(), on: ativo('orderedList'), classe: 'font-mono' },
+    { icone: 'ion:remove-outline', titulo: 'Separador', acao: () => cmd().setHorizontalRule().run(), on: false },
+  ],
+  [
+    { icone: 'ion:image-outline', titulo: 'Imagem com legenda', acao: imagem, on: false },
+    { icone: 'ion:logo-youtube', titulo: 'Vídeo do YouTube', acao: video, on: false },
+    { icone: 'ion:grid-outline', titulo: 'Tabela 3×3', acao: tabela, on: false },
+  ],
+  [
+    { icone: 'ion:arrow-undo-outline', titulo: 'Desfazer', acao: () => cmd().undo().run(), on: false },
+    { icone: 'ion:arrow-redo-outline', titulo: 'Refazer', acao: () => cmd().redo().run(), on: false },
+  ],
 ])
 
 onBeforeUnmount(() => editor.value?.destroy())
@@ -166,15 +180,15 @@ onBeforeUnmount(() => editor.value?.destroy())
 <template>
   <div class="flex flex-col gap-2">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div role="tablist" class="tabs tabs-box tabs-sm">
-        <button type="button" role="tab" class="tab" :class="{ 'tab-active': aba === 'visual' }" :disabled="perdas.length > 0" @click="trocarAba('visual')">Visual</button>
-        <button type="button" role="tab" class="tab" :class="{ 'tab-active': aba === 'html' }" @click="trocarAba('html')">HTML</button>
-        <button type="button" role="tab" class="tab" :class="{ 'tab-active': aba === 'previa' }" @click="trocarAba('previa')">Prévia</button>
+      <div role="tablist" class="tabs tabs-border tabs-sm">
+        <button type="button" role="tab" class="tab gap-1.5" :class="{ 'tab-active': aba === 'visual' }" :disabled="perdas.length > 0" @click="trocarAba('visual')"><Icon name="ion:create-outline" />Escrever</button>
+        <button type="button" role="tab" class="tab gap-1.5" :class="{ 'tab-active': aba === 'html' }" @click="trocarAba('html')"><Icon name="ion:code-slash-outline" />HTML</button>
+        <button type="button" role="tab" class="tab gap-1.5" :class="{ 'tab-active': aba === 'previa' }" @click="trocarAba('previa')"><Icon name="ion:eye-outline" />Prévia</button>
       </div>
       <div v-if="editavel" class="flex gap-2">
-        <button type="button" class="btn btn-xs btn-ghost" @click="markdownAberto = !markdownAberto">Colar Markdown</button>
+        <button type="button" class="btn btn-xs btn-ghost" @click="markdownAberto = !markdownAberto"><Icon name="ion:logo-markdown" />Colar Markdown</button>
         <label class="btn btn-xs btn-ghost">
-          Importar .md ou .html
+          <Icon name="ion:cloud-upload-outline" />Importar .md/.html
           <input ref="arquivoMd" type="file" accept=".md,.markdown,.txt,.html,.htm,text/markdown,text/html" class="hidden" @change="importarArquivo">
         </label>
       </div>
@@ -193,23 +207,27 @@ onBeforeUnmount(() => editor.value?.destroy())
     </div>
 
     <div v-show="aba === 'visual'" class="rounded-box border border-base-300 bg-base-100">
-      <div v-if="editavel" class="flex flex-wrap gap-1 border-b border-base-300 p-2 sticky top-0 bg-base-100 z-10">
-        <button
-          v-for="b in botoes" :key="b.titulo" type="button" class="btn btn-xs" :class="[b.on ? 'btn-primary' : 'btn-ghost', b.classe]"
-          :title="b.titulo" :aria-label="b.titulo" :aria-pressed="b.on" @click="b.acao"
-        >
-          {{ b.rotulo }}
-        </button>
+      <div v-if="editavel" class="flex flex-wrap items-center gap-1 border-b border-base-300 px-2 py-1.5 sticky top-14 bg-base-100/95 backdrop-blur z-10 rounded-t-box" role="toolbar" aria-label="Formatação">
+        <template v-for="(g, gi) in grupos" :key="gi">
+          <span v-if="gi" class="w-px h-5 bg-base-300 mx-1" aria-hidden="true" />
+          <button
+            v-for="b in g" :key="b.titulo" type="button" class="btn btn-sm btn-ghost min-w-8 px-2" :class="[b.on ? 'bg-base-200 text-primary' : '', b.classe]"
+            :title="b.titulo" :aria-label="b.titulo" :aria-pressed="b.on" @click="b.acao"
+          >
+            <Icon v-if="b.icone" :name="b.icone" class="text-base" />
+            <template v-else>{{ b.rotulo }}</template>
+          </button>
+        </template>
       </div>
-      <EditorContent :editor="editor" class="px-5 py-4 font-serif text-[17px] leading-relaxed min-h-80 max-h-[75vh] overflow-y-auto" />
+      <EditorContent :editor="editor" class="px-6 md:px-10 py-6 font-serif text-[18px] leading-[1.7] min-h-[60vh]" />
     </div>
 
     <textarea
-      v-show="aba === 'html'" :value="html" class="textarea w-full font-mono text-xs leading-5" rows="24" spellcheck="false"
+      v-show="aba === 'html'" :value="html" class="textarea w-full font-mono text-xs leading-5 min-h-[60vh] bg-base-100" rows="24" spellcheck="false"
       :disabled="!editavel" aria-label="HTML da matéria" @input="editarHtml(($event.target as HTMLTextAreaElement).value)"
     />
 
-    <div v-show="aba === 'previa'" class="rounded-box border border-base-300 bg-base-100 px-5 py-4 max-h-[75vh] overflow-y-auto font-serif text-[17px] leading-relaxed">
+    <div v-show="aba === 'previa'" class="rounded-box border border-base-300 bg-base-100 px-6 md:px-10 py-6 font-serif text-[18px] leading-[1.7] min-h-[60vh]">
       <AdminCarregando v-if="carregandoPrevia" :carregando="true" />
       <!-- eslint-disable-next-line vue/no-v-html -- HTML devolvido pelo filtro do servidor (server/utils/html.ts), o mesmo da página pública -->
       <div v-else class="materia-especial" v-html="previa" />

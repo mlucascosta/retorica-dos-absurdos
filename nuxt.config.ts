@@ -54,6 +54,8 @@ export default defineNuxtConfig({
     serverBundle: 'local',
     // Ícones com nome dinâmico não são achados pela varredura; ficam listados aqui.
     clientBundle: { scan: true, includeCustomCollections: true, icons: [
+      'ion:link-outline', 'ion:chatbox-ellipses-outline', 'ion:list-outline', 'ion:remove-outline', 'ion:image-outline', 'ion:logo-youtube',
+      'ion:grid-outline', 'ion:arrow-undo-outline', 'ion:arrow-redo-outline',
       'ion:menu-outline', 'ion:close-outline', 'ion:link-outline', 'ion:time-outline', 'ion:flash-outline', 'ion:arrow-forward-outline', 'ion:paper-plane',
       // Menu do painel
       'ion:grid-outline', 'ion:file-tray-stacked-outline', 'ion:newspaper-outline', 'ion:git-branch-outline',

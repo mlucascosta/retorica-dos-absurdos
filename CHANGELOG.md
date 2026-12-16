@@ -8,6 +8,18 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.7.1] — 2026-12-16 · Tela de edição redesenhada
+
+### Alterado
+
+- Tela da matéria no painel no padrão de editor: barra fixa com status, versão, "salvo/não salvo" e ações; manchete e subtítulo sem moldura; editor ocupando a coluna central; roteiro da piada, ponto de partida e linha do tempo em seções recolhíveis; painel lateral com Publicação (etapas, endereço, especial, palavras e tempo de leitura), Classificação, Sugestões da IA e Versões.
+- Barra do editor com ícones agrupados; abas Escrever / HTML / Prévia.
+
+### Corrigido
+
+- Contagem de palavras usava o texto antigo; agora conta o texto do editor.
+- Botões da barra apareciam ativos sem o editor estar em foco.
+
 ## [0.7.0] — 2026-12-16 · Bot publicador (Benjamin A. Rolla)
 
 ### Adicionado
