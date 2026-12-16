@@ -8,6 +8,8 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.4.0] — 2026-12-16 · Dispensa de revisor e publicação agendada
+
 ### Adicionado
 
 - **Dispensa do revisor externo para pessoas públicas com prova:** o admin pode dispensar, por versão, com justificativa de 80+ caracteres; não vale com pessoa privada, aparência física, vítimas ou menores na matriz; em Categoria A exige fonte confirmada com arquivamento triplo. Vai para o log e aparece na página da matéria.
