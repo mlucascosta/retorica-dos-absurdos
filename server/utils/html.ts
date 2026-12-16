@@ -55,7 +55,7 @@ export function sanitizarHtmlEspecial(html: string | null | undefined): string |
     allowProtocolRelative: false,
     allowedStyles: { '*': Object.fromEntries(PROPRIEDADES.map(p => [p, CSS_VALOR])) },
     transformTags: {
-      iframe: (tag, attribs) => {
+      iframe: (tag, attribs): { tagName: string, attribs: Record<string, string> } => {
         const id = URL_YOUTUBE.exec(attribs.src ?? '')?.[1]
         return id ? { tagName: 'div', attribs: { 'data-youtube': id } } : { tagName: 'iframe', attribs: {} }
       },

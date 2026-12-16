@@ -8,6 +8,12 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.4.2] — 2026-12-16 · Correção de tipo
+
+### Corrigido
+
+- Tipo do conversor de iframe do YouTube (o build da 0.4.1 não passava na checagem de tipos).
+
 ## [0.4.1] — 2026-12-16 · Iframe do YouTube no HTML
 
 ### Alterado
