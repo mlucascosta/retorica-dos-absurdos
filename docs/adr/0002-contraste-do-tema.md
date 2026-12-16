@@ -1,6 +1,6 @@
 # ADR 0002 — Ajustes de contraste no tema do design
 
-- **Status:** aceita, aguardando confirmação da direção editorial
+- **Status:** aceita (confirmada pela direção editorial em 2026-12-16)
 - **Data:** 2026-11-05
 
 ## Contexto

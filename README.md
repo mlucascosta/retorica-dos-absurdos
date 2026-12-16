@@ -55,3 +55,9 @@ Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/
 - Nenhum segredo entra no repositório. `.env.example` tem só os nomes das variáveis.
 - O site não usa a chave `service_role` do Supabase. O acesso é controlado por RLS no banco.
 - Vulnerabilidades: veja [SECURITY.md](SECURITY.md). Não abra issue pública para isso.
+
+## Licença
+
+O código deste repositório está sob a [licença MIT](LICENSE).
+
+Os textos (matérias, diário de construção, páginas institucionais), o nome e a marca Retórica dos Absurdos não estão cobertos pela MIT: todos os direitos reservados.

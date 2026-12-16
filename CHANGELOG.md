@@ -8,8 +8,13 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.1.0] — 2026-12-16 · M0 Fundação + M1 Dados
+
+Primeira versão em produção. Junta o M0 (PR #1) e o M1 (PRs #2 e #4).
+
 ### Adicionado
 
+- Licença MIT para o código. Textos, marca e conteúdo editorial: todos os direitos reservados.
 - **M1 — Banco de dados.** Modelo do design (pautas, fontes com arquivamento triplo, matérias, versões, verificações, matriz de risco, revisor externo, aprovações, correções, registro de alvos, ocorrências, notificações jurídicas, log editorial).
 - Regras do manual no próprio banco: o status de uma matéria só muda por funções que exigem as quatro verificações, a matriz de risco, a assinatura do revisor externo (Categoria A com alvo identificável) e a fonte com arquivamento triplo. Nem o dono do banco consegue pular isso.
 - Verificações, assinatura e aprovação valem para uma versão da matéria. Uma edição depois da aprovação devolve a matéria para rascunho.
@@ -19,13 +24,6 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 - 36 testes de banco com PGlite (Postgres em WebAssembly), rodando no CI sem Docker.
 - Projeto Supabase de homologação com as migrações aplicadas e os advisors conferidos.
 - ADR 0004 (regras no banco) e este changelog.
-
-## [0.1.0] — M0 · Fundação
-
-Em `develop` desde o PR #1. Vai para produção pelo PR #3 (`develop` → `main`), depois da ligação da Vercel com o GitHub.
-
-### Adicionado
-
 - Site em Nuxt 4 com Node.js 26 LTS na Vercel, funções em São Paulo (`gru1`).
 - Contrato visual do Claude Design: tema daisyUI "retorica", barra superior com o selo SÁTIRA, wordmark, menu, rodapé, tarjas de formato, espaço de anúncio (desligado) e a página 404 "Ofício nº 404".
 - Páginas exigidas pelo manual antes de qualquer matéria: manifesto e as doze regras, política editorial, política de correções, identificação de sátira, privacidade, territórios e formatos.
@@ -40,4 +38,4 @@ Em `develop` desde o PR #1. Vai para produção pelo PR #3 (`develop` → `main`
 - Cor do selo SÁTIRA e dos botões de `#ff385c` para `#e31c5f`, e texto escuro sobre secondary, accent e info, por contraste (ADR 0002).
 
 [Não lançado]: https://github.com/mlucascosta/retorica-dos-absurdos/compare/main...develop
-[0.1.0]: https://github.com/mlucascosta/retorica-dos-absurdos/pull/1
+[0.1.0]: https://github.com/mlucascosta/retorica-dos-absurdos/releases/tag/v0.1.0
