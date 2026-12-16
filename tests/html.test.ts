@@ -83,4 +83,26 @@ describe('sanitizarHtmlEspecial', () => {
       expect(r).not.toContain('<iframe')
     })
   })
+
+  describe('imagens', () => {
+    const ok = 'https://upload.wikimedia.org/wikipedia/commons/5/5f/Picanha.jpg'
+    const thumb = 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Farofa_brazil.jpg/1280px-Farofa_brazil.jpg'
+    it('aceita Wikimedia Commons e força carregamento preguiçoso', () => {
+      const r = sanitizarHtmlEspecial(`<img src="${ok}" alt="Picanha" width="1124" height="843" onerror="alert(1)" style="width:100%">`) ?? ''
+      expect(r).toContain(`src="${ok}"`)
+      expect(r).toContain('loading="lazy"')
+      expect(r).not.toContain('onerror')
+      expect(sanitizarHtmlEspecial(`<img src="${thumb}" alt="x">`)).toContain(thumb)
+    })
+    it.each([
+      'https://evil.example/a.jpg',
+      'https://upload.wikimedia.org.evil.example/wikipedia/commons/5/5f/a.jpg',
+      'javascript:alert(1)',
+      'data:image/svg+xml,<svg onload=alert(1)>',
+      'http://upload.wikimedia.org/wikipedia/commons/5/5f/Picanha.jpg',
+      'https://upload.wikimedia.org/wikipedia/commons/5/5f/a.jpg" onerror="alert(1)',
+    ])('remove imagem de outra origem (%s)', (src) => {
+      expect(sanitizarHtmlEspecial(`<p>a<img src='${src}'></p>`)).toBe('<p>a</p>')
+    })
+  })
 })

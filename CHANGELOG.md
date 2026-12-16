@@ -8,6 +8,13 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.5.0] — 2026-12-16 · Imagens nas matérias
+
+### Adicionado
+
+- O HTML especial aceita `<img>` do Wikimedia Commons (upload.wikimedia.org), com carregamento sob demanda. Imagem de qualquer outro domínio é removida, e a CSP libera só esse domínio em `img-src`.
+- `/privacidade` explica o que o Wikimedia e o YouTube recebem do leitor.
+
 ## [0.4.2] — 2026-12-16 · Correção de tipo
 
 ### Corrigido
