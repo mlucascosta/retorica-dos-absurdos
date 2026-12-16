@@ -136,6 +136,9 @@ export type Database = {
           atualizado_em: string
           atualizado_por: string | null
           id: boolean
+          intervalo_publicacao_horas: number
+          janela_fim: number
+          janela_inicio: number
           meta_estoque: number
           meta_semana: number
         }
@@ -145,6 +148,9 @@ export type Database = {
           atualizado_em?: string
           atualizado_por?: string | null
           id?: boolean
+          intervalo_publicacao_horas?: number
+          janela_fim?: number
+          janela_inicio?: number
           meta_estoque?: number
           meta_semana?: number
         }
@@ -153,6 +159,9 @@ export type Database = {
           atualizado_em?: string
           atualizado_por?: string | null
           id?: boolean
+          intervalo_publicacao_horas?: number
+          janela_fim?: number
+          janela_inicio?: number
           meta_estoque?: number
           meta_semana?: number
         }
@@ -257,6 +266,46 @@ export type Database = {
           },
           {
             foreignKeyName: "correcoes_por_fkey"
+            columns: ["por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dispensas_revisor: {
+        Row: {
+          em: string
+          justificativa: string
+          materia_id: number
+          por: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          em?: string
+          justificativa: string
+          materia_id: number
+          por: string
+          versao: number
+        }
+        Update: {
+          em?: string
+          justificativa?: string
+          materia_id?: number
+          por?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispensas_revisor_materia_id_fkey"
+            columns: ["materia_id"]
+            isOneToOne: false
+            referencedRelation: "materias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dispensas_revisor_por_fkey"
             columns: ["por"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -460,6 +509,7 @@ export type Database = {
       }
       materias: {
         Row: {
+          agendada_para: string | null
           alvo_descricao: string | null
           alvo_identificavel: boolean
           anuncios_ativos: boolean
@@ -494,6 +544,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          agendada_para?: string | null
           alvo_descricao?: string | null
           alvo_identificavel?: boolean
           anuncios_ativos?: boolean
@@ -527,6 +578,7 @@ export type Database = {
           versao?: number
         }
         Update: {
+          agendada_para?: string | null
           alvo_descricao?: string | null
           alvo_identificavel?: boolean
           anuncios_ativos?: boolean
@@ -1114,6 +1166,10 @@ export type Database = {
         Returns: number
       }
       abrir_transicao: { Args: Record<PropertyKey, never>; Returns: undefined }
+      agendar_publicacao: {
+        Args: { p_materia_id: number; p_quando: string }
+        Returns: undefined
+      }
       aprovar_materia: { Args: { p_materia_id: number }; Returns: undefined }
       assinar_revisao: {
         Args: {
@@ -1132,6 +1188,7 @@ export type Database = {
         Returns: undefined
       }
       cancelar_convite: { Args: { p_email: string }; Returns: undefined }
+      colocar_na_fila: { Args: { p_materia_id: number }; Returns: string }
       convidar: {
         Args: {
           p_email: string
@@ -1154,6 +1211,17 @@ export type Database = {
       }
       devolver_materia: {
         Args: { p_materia_id: number; p_motivo: string }
+        Returns: undefined
+      }
+      dispensa_publica: {
+        Args: { p_materia_id: number }
+        Returns: {
+          em: string
+          justificativa: string
+        }[]
+      }
+      dispensar_revisor: {
+        Args: { p_justificativa: string; p_materia_id: number }
         Returns: undefined
       }
       eh_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -1225,6 +1293,11 @@ export type Database = {
         Args: { p_materia_id: number }
         Returns: string[]
       }
+      proximo_horario_da_fila: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      publicar_agendadas: { Args: Record<PropertyKey, never>; Returns: number }
       publicar_materia: { Args: { p_materia_id: number }; Returns: undefined }
       registrar_log: {
         Args: {

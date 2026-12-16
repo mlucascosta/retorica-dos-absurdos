@@ -114,6 +114,17 @@ async function salvarMatriz() {
 }
 
 // Revisor externo ---------------------------------------------------------------
+async function dispensar() {
+  const justificativa = await pedirMotivo('Dispensar revisor externo',
+    'Só para pessoas públicas com prova arquivada. Diga quem são e qual fonte prova o que disseram ou fizeram (mínimo 80 caracteres). Fica no log e aparece na matéria.',
+    'Dispensar')
+  if (!justificativa) return
+  const { error } = await useSupabase().rpc('dispensar_revisor', { p_materia_id: id, p_justificativa: justificativa })
+  if (error) return erro(error)
+  await avisar('Revisor dispensado nesta versão')
+  await buscar()
+}
+
 const revisorEscolhido = ref('')
 async function atribuir() {
   if (!revisorEscolhido.value) return
@@ -162,6 +173,26 @@ async function publicar() {
   await buscar()
 }
 
+const quandoAgendar = ref('')
+async function agendar() {
+  if (!quandoAgendar.value) return
+  const { error } = await useSupabase().rpc('agendar_publicacao', { p_materia_id: id, p_quando: new Date(quandoAgendar.value).toISOString() })
+  if (error) return erro(error)
+  await avisar('Publicação agendada')
+  await buscar()
+}
+async function colocarNaFila() {
+  const { data, error } = await useSupabase().rpc('colocar_na_fila', { p_materia_id: id })
+  if (error) return erro(error)
+  await avisar(`Na fila: vai ao ar em ${new Date(data as string).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}`)
+  await buscar()
+}
+async function cancelarAgendamento() {
+  const { error } = await useSupabase().rpc('agendar_publicacao', { p_materia_id: id, p_quando: null as unknown as string })
+  if (error) return erro(error)
+  await buscar()
+}
+
 async function retirar() {
   const motivo = await pedirMotivo('Retirar do ar', 'Motivo da retirada (kill switch, decisão jurídica…)', 'Retirar agora')
   if (!motivo) return
@@ -187,7 +218,16 @@ function marcados(tipo: TipoVerificacao) {
           <template v-if="ehAdmin">
             <button v-if="emRevisao" class="btn btn-sm btn-ghost" @click="devolver">Devolver para reescrita</button>
             <button v-if="emRevisao" class="btn btn-sm btn-primary" :disabled="pendencias.length > 0" @click="aprovar">Aprovar</button>
-            <button v-if="materia.status === 'aprovada'" class="btn btn-sm btn-primary" @click="publicar">Publicar</button>
+            <template v-if="materia.status === 'aprovada' && ehAdmin">
+              <button class="btn btn-sm btn-primary" @click="publicar">Publicar agora</button>
+              <button class="btn btn-sm" @click="colocarNaFila">Colocar na fila</button>
+              <input v-model="quandoAgendar" type="datetime-local" class="input input-sm w-52" aria-label="Agendar para">
+              <button class="btn btn-sm" :disabled="!quandoAgendar" @click="agendar">Agendar</button>
+              <span v-if="materia.agendada_para" class="text-xs self-center">
+                Agendada para {{ new Date(materia.agendada_para).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) }}
+                <button class="link text-xs" @click="cancelarAgendamento">cancelar</button>
+              </span>
+            </template>
             <button v-if="['aprovada', 'publicada', 'avaliada'].includes(materia.status)" class="btn btn-sm btn-error btn-outline" @click="retirar">Retirar do ar</button>
           </template>
         </AdminCabecalho>
@@ -269,6 +309,7 @@ function marcados(tipo: TipoVerificacao) {
 
             <section class="rounded-box bg-base-100 border border-base-300 p-4 flex flex-col gap-3">
               <h2 class="font-serif font-extrabold text-lg m-0">Revisor externo</h2>
+              <button v-if="ehAdmin && exigeRevisor && emRevisao" class="btn btn-xs btn-ghost self-start" @click="dispensar">Dispensar (pessoa pública com prova)</button>
               <p v-if="ehRedacao" class="text-xs m-0" :class="exigeRevisor ? 'text-error font-semibold' : 'text-base-content/70'">
                 {{ exigeRevisor ? 'Obrigatório nesta matéria (Categoria A com alvo identificável ou risco na matriz).' : 'Não obrigatório nesta matéria.' }}
               </p>

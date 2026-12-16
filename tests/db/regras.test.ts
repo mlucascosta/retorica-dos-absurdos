@@ -221,7 +221,7 @@ describe('passo 6: controle editorial', () => {
     })
     // A assinatura da versão 2 não vale para a 3.
     await expect(como(db, 'admin', () => linhas(db, 'select public.aprovar_materia($1)', [materiaId])))
-      .rejects.toThrow(/falta assinatura na versão 3/)
+      .rejects.toThrow(/falta assinatura \(ou dispensa da direção\) na versão 3/)
     await como(db, 'revisor', () => linhas(db, `select public.assinar_revisao($1, 'aprovar')`, [materiaId]))
     await como(db, 'admin', () => linhas(db, 'select public.aprovar_materia($1)', [materiaId]))
     expect(await linhas(db, 'select status from public.materias where id = $1', [materiaId])).toEqual([{ status: 'aprovada' }])

@@ -105,6 +105,8 @@ export default defineNuxtConfig({
         'connect-src': ["'self'", ...supabaseOrigens],
         'form-action': ["'self'"],
         'frame-ancestors': ["'none'"],
+        // Único iframe permitido: o vídeo do YouTube que o servidor monta a partir do ID (server/utils/html.ts).
+        'frame-src': ['https://www.youtube-nocookie.com'],
         'object-src': ["'none'"],
         'upgrade-insecure-requests': true,
       },
