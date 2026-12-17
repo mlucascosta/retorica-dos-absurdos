@@ -77,6 +77,10 @@ export default defineNuxtConfig({
     '/sitemap.xml': { isr: 3600, prerender: false },
     '/feed.xml': { isr: 600, prerender: false },
     '/api/publico/**': { isr: 60 },
+    // Estes endpoints recebem HTML de matéria (com iframe do YouTube, por exemplo) e o limpam eles mesmos
+    // com o filtro do site (server/utils/html.ts). O validador genérico de XSS recusaria o corpo inteiro.
+    '/api/previa': { security: { xssValidator: false } },
+    '/api/bot/publicar': { security: { xssValidator: false } },
     // Área administrativa (M2): sem SSR, sem indexação.
     '/admin/**': {
       ssr: false,
@@ -88,6 +92,9 @@ export default defineNuxtConfig({
     preset: 'vercel',
     // Funções em São Paulo, perto do Supabase (sa-east-1).
     vercel: { functions: { regions: ['gru1'] } },
+    // sanitize-html (CommonJS) faz require() do htmlparser2 12, que é só ESM. O runtime da Vercel recusa
+    // require de ESM em tempo de execução, então essas dependências são embutidas no bundle do servidor.
+    externals: { inline: ['sanitize-html', 'htmlparser2', 'domhandler', 'domutils', 'dom-serializer', 'domelementtype', 'entities'] },
     prerender: {
       crawlLinks: true,
       routes: ['/sobre', '/politica-editorial', '/aviso-de-satira', '/privacidade', '/diario'],
