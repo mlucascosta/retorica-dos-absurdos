@@ -8,6 +8,13 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.7.3] — 2026-12-16 · Correção crítica no servidor
+
+### Corrigido
+
+- **Todas as rotas que passam pelo filtro de HTML davam erro 500 em produção desde a 0.3.0** (lista de matérias, territórios, página da matéria, Prévia, bot): o `sanitize-html` faz `require()` do `htmlparser2` 12, que é só ESM, e o runtime da Vercel recusa. As dependências agora são embutidas no bundle do servidor (`nitro.externals.inline`). O site seguia de pé só pelo cache do ISR.
+- A Prévia e a publicação do bot recusavam qualquer HTML com `<iframe>` ou `<script>` (validador genérico de XSS do nuxt-security). Esses dois endpoints limpam o HTML com o filtro do site, então o validador foi desligado só neles.
+
 ## [0.7.2] — 2026-12-16 · Pareamento do bot sem copiar segredo
 
 ### Adicionado
