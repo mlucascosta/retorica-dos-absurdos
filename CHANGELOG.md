@@ -8,6 +8,12 @@ Este arquivo registra o que mudou no **código**. Decisões editoriais (pautas, 
 
 ## [Não lançado]
 
+## [0.7.2] — 2026-12-16 · Pareamento do bot sem copiar segredo
+
+### Adicionado
+
+- O bot gera o próprio token no ambiente dele e envia só o SHA-256 para `POST /api/bot/parear`. O pedido aparece em `/admin/config` com uma impressão digital (ex.: `A1B2-C3D4`); o admin aprova se for igual à que o bot mostrou. Ninguém copia segredo entre sistemas. Máximo de 10 pedidos por dia; só um pendente por vez.
+
 ## [0.7.1] — 2026-12-16 · Tela de edição redesenhada
 
 ### Alterado

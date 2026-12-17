@@ -95,3 +95,25 @@ describe('bot publicador', () => {
     await expect(publicar(dados())).rejects.toThrow(/Token do bot inválido/)
   })
 })
+
+describe('pareamento do bot', () => {
+  it('bot pede com o hash, admin aprova conferindo a impressão, e o token passa a valer', async () => {
+    await como(db, 'admin', () => linhas(db, `update public.configuracao set bot_publica = true, bot_limite_diario = 10, atualizado_por = '${USUARIOS.admin}'`))
+    const segredo = 'rda_' + 'ab'.repeat(32)
+    const hash = (await linhas<{ h: string }>(db, `select encode(sha256(convert_to($1, 'UTF8')), 'hex') as h`, [segredo]))[0]!.h
+    const imp = (await como(db, 'anon', () => linhas<{ i: string }>(db, 'select public.bot_solicitar_pareamento($1) as i', [hash])))[0]!.i
+    expect(imp).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}$/)
+    await expect(como(db, 'anon', () => linhas(db, 'select * from public.bot_pedidos'))).rejects.toThrow(/permission denied/)
+    const ped = (await como(db, 'admin', () => linhas<{ p: { id: number, impressao: string } }>(db, 'select public.bot_pedido_pendente() as p')))[0]!.p
+    expect(ped.impressao).toBe(imp)
+    await expect(como(db, 'editor', () => linhas(db, 'select public.aprovar_pareamento_bot($1, $2)', [ped.id, imp]))).rejects.toThrow(/Só o admin/)
+    await expect(como(db, 'admin', () => linhas(db, 'select public.aprovar_pareamento_bot($1, $2)', [ped.id, '0000-0000']))).rejects.toThrow(/não confere/)
+    await como(db, 'admin', () => linhas(db, 'select public.aprovar_pareamento_bot($1, $2)', [ped.id, imp.toLowerCase()]))
+    const r = (await publicar(dados(), segredo))[0]!.r
+    expect(r.slug).toMatch(/^bot-/)
+  })
+
+  it('hash inválido é recusado', async () => {
+    await expect(como(db, 'anon', () => linhas(db, 'select public.bot_solicitar_pareamento($1)', ['xyz']))).rejects.toThrow(/SHA-256/)
+  })
+})
