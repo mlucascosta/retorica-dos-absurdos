@@ -160,6 +160,28 @@ export type Database = {
           },
         ]
       }
+      bot_pedidos: {
+        Row: {
+          criado_em: string
+          id: number
+          impressao: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: never
+          impressao?: never
+          token_hash: string
+        }
+        Update: {
+          criado_em?: string
+          id?: never
+          impressao?: never
+          token_hash?: string
+        }
+        Relationships: []
+      }
       configuracao: {
         Row: {
           advogado_consultor: string | null
@@ -1216,6 +1238,10 @@ export type Database = {
         Returns: undefined
       }
       aprovar_materia: { Args: { p_materia_id: number }; Returns: undefined }
+      aprovar_pareamento_bot: {
+        Args: { p_id: number; p_impressao: string }
+        Returns: undefined
+      }
       assinar_revisao: {
         Args: {
           p_comentario?: string
@@ -1232,7 +1258,9 @@ export type Database = {
         Args: { p_materia_id: number; p_nota: string }
         Returns: undefined
       }
+      bot_pedido_pendente: { Args: Record<PropertyKey, never>; Returns: Json }
       bot_publicar: { Args: { p_dados: Json; p_token: string }; Returns: Json }
+      bot_solicitar_pareamento: { Args: { p_hash: string }; Returns: string }
       bot_token_ativo: { Args: Record<PropertyKey, never>; Returns: Json }
       cancelar_convite: { Args: { p_email: string }; Returns: undefined }
       colocar_na_fila: { Args: { p_materia_id: number }; Returns: string }
@@ -1347,6 +1375,10 @@ export type Database = {
       }
       publicar_agendadas: { Args: Record<PropertyKey, never>; Returns: number }
       publicar_materia: { Args: { p_materia_id: number }; Returns: undefined }
+      recusar_pareamento_bot: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       registrar_log: {
         Args: {
           p_acao: string

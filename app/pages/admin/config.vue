@@ -7,6 +7,7 @@ const cfg = reactive({ meta_estoque: 10, meta_semana: 3, advogado_consultor: '' 
 const tokenCriadoEm = ref<string | null>(null)
 const tokenNovo = ref<string | null>(null)
 const copiado = ref(false)
+const pedido = ref<{ id: number, impressao: string, criado_em: string } | null>(null)
 const atualizado = ref<string | null>(null)
 const carregando = ref(true)
 
@@ -14,6 +15,8 @@ onMounted(async () => {
   const { data } = await useSupabase().from('configuracao').select('meta_estoque, meta_semana, advogado_consultor, intervalo_publicacao_horas, janela_inicio, janela_fim, bot_publica, bot_limite_diario, bot_assinatura, atualizado_em').single()
   const t = await useSupabase().rpc('bot_token_ativo')
   tokenCriadoEm.value = (t.data as { criado_em: string } | null)?.criado_em ?? null
+  const p = await useSupabase().rpc('bot_pedido_pendente')
+  pedido.value = (p.data as typeof pedido.value) ?? null
   if (data) {
     Object.assign(cfg, data)
     atualizado.value = data.atualizado_em
@@ -42,6 +45,21 @@ async function copiarToken() {
   if (!tokenNovo.value) return
   await navigator.clipboard.writeText(tokenNovo.value)
   copiado.value = true
+}
+async function aprovarPareamento() {
+  if (!pedido.value) return
+  const p = pedido.value
+  if (!await confirmar(`Aprovar o pareamento ${p.impressao}?`, 'Confira se é a mesma impressão digital que o bot mostrou no Grok. O token anterior, se houver, deixa de valer.', 'Aprovar')) return
+  const { error } = await useSupabase().rpc('aprovar_pareamento_bot', { p_id: p.id, p_impressao: p.impressao })
+  if (error) return erro(error)
+  pedido.value = null
+  tokenCriadoEm.value = new Date().toISOString()
+  await avisar('Bot pareado')
+}
+async function recusarPareamento() {
+  const { error } = await useSupabase().rpc('recusar_pareamento_bot')
+  if (error) return erro(error)
+  pedido.value = null
 }
 async function revogarToken() {
   if (!await confirmar('Revogar o token?', 'O bot para de publicar imediatamente.', 'Revogar', true)) return
@@ -105,6 +123,15 @@ async function revogarToken() {
             <span>{{ tokenCriadoEm ? `Token ativo desde ${new Date(tokenCriadoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}` : 'Nenhum token ativo.' }}</span>
             <button type="button" class="btn btn-xs btn-outline" @click="gerarToken">{{ tokenCriadoEm ? 'Gerar novo token' : 'Gerar token' }}</button>
             <button v-if="tokenCriadoEm" type="button" class="btn btn-xs btn-ghost text-error" @click="revogarToken">Revogar</button>
+          </div>
+          <div v-if="pedido" role="alert" class="alert alert-info flex flex-col items-start gap-2 text-sm">
+            <span><strong>O bot pediu pareamento</strong> em {{ new Date(pedido.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }}. Impressão digital:</span>
+            <code class="font-mono text-lg font-bold tracking-widest">{{ pedido.impressao }}</code>
+            <span>Aprove só se for a mesma que o bot mostrou no chat do Grok.</span>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-xs btn-primary" @click="aprovarPareamento">Aprovar</button>
+              <button type="button" class="btn btn-xs btn-ghost" @click="recusarPareamento">Recusar</button>
+            </div>
           </div>
           <div v-if="tokenNovo" role="alert" class="alert alert-warning flex flex-col items-start gap-2 text-sm">
             <span><strong>Copie agora: este token não aparece de novo.</strong> No Grok, cole no cofre de segredos do bot com o nome <code>RETORICA_BOT_TOKEN</code>.</span>
